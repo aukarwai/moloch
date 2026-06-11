@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>GEHENNA V11.8.3 · Moloch v4 Live Siren Strip · Mainstream</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<style>
+:root{--bg:#050308;--panel:#11101a;--panel2:#181320;--line:#30263f;--text:#f5efff;--muted:#a99bbd;--red:#ff4d5e;--green:#41e696;--gold:#ffd166;--blue:#7dd3fc;--purple:#c084fc;--orange:#ff9f43;}
+*{box-sizing:border-box} html,body{margin:0;min-height:100%;background:radial-gradient(120% 70% at 50% -10%,#291129 0%,var(--bg) 58%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+body{padding:14px} .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:14px} .hero{display:grid;grid-template-columns:1.3fr .7fr;gap:14px} .card{background:linear-gradient(145deg,rgba(20,17,30,.98),rgba(8,6,13,.99));border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+h1{margin:0;color:var(--red);font-size:28px;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 0 18px rgba(255,77,94,.35)} .sub{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:6px;line-height:1.45} button{background:#27111a;border:1px solid var(--red);color:#ffd1d7;border-radius:12px;padding:10px 13px;font-weight:900;letter-spacing:.09em;cursor:pointer}
+.price{font-size:44px;line-height:1;font-weight:950;text-align:center;letter-spacing:.02em;margin:12px 0 6px;color:white} .status{font-size:11px;text-align:center;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);min-height:16px} .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px} .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px} .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px} .kv{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.065);border-radius:13px;padding:11px;min-width:0} .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;line-height:1.2} .val{font-family:Consolas,"SFMono-Regular",monospace;font-weight:850;font-size:13px;margin-top:5px;line-height:1.25;overflow-wrap:anywhere} .bigstate{font-size:30px;letter-spacing:.08em;text-transform:uppercase;color:white;font-weight:950;line-height:1.08} .command{font-size:20px;color:var(--gold);font-weight:950;letter-spacing:.10em;text-transform:uppercase;margin-top:5px} .copy{font-size:13px;color:#e6d8f5;line-height:1.48} .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 8px;font-size:10px;text-transform:uppercase;color:var(--muted);margin:4px 4px 0 0;letter-spacing:.07em;background:#151020} .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0;align-items:center} .row:last-child{border-bottom:none} .name{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.075em;line-height:1.25} .num{font-family:Consolas,"SFMono-Regular",monospace;font-size:12px;font-weight:850;text-align:right;line-height:1.25} .green{color:var(--green)!important} .red{color:var(--red)!important} .gold{color:var(--gold)!important} .blue{color:var(--blue)!important} .purple{color:var(--purple)!important} .orange{color:var(--orange)!important}
+.bar{height:8px;background:#21182a;border-radius:99px;overflow:hidden;margin-top:6px} .fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold),var(--green));transition:width .35s ease} svg#spark{width:100%;height:132px;display:block;margin-top:6px;overflow:visible} table{width:100%;border-collapse:collapse;font-size:12px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left} th{color:white;background:#21192d} .small{font-size:10px;color:var(--muted);line-height:1.35} .split{display:grid;grid-template-columns:1fr 1fr;gap:14px} .danger{border-color:rgba(255,77,94,.55)}
+@media(max-width:920px){.hero,.split{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}} @media(max-width:560px){body{padding:10px}.grid4,.grid3,.grid2{grid-template-columns:1fr}h1{font-size:23px}.price{font-size:34px}.bigstate{font-size:24px}}
+
+/* V6.5.2 iPhone 15 Pro Max layout-only patch retained; V7 adds console UI + discipline layer only */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.wrap{width:100%;max-width:1180px;min-width:0;overflow:hidden}
+.card,.kv{min-width:0;max-width:100%;overflow:hidden}
+.hero,.split,.grid4,.grid3,.grid2{min-width:0;max-width:100%}
+h1{font-size:clamp(20px,5.4vw,28px);line-height:1.08;overflow-wrap:anywhere;word-break:break-word}
+.sub{font-size:clamp(9px,2.65vw,12px);overflow-wrap:anywhere;word-break:break-word}
+.price{font-size:clamp(30px,9.2vw,44px);overflow-wrap:anywhere}
+.bigstate{font-size:clamp(20px,6.2vw,30px);overflow-wrap:anywhere;word-break:break-word}
+.command{font-size:clamp(15px,4.8vw,20px);line-height:1.16;overflow-wrap:anywhere;word-break:break-word}
+.copy,.small,.lbl,.val,.badge,.name,.num{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.row{min-width:0;max-width:100%;align-items:flex-start;gap:8px;overflow:hidden}
+.row .name,.row>span:first-child{flex:1 1 auto;min-width:0;max-width:58%;overflow-wrap:anywhere;word-break:break-word}
+.row .num,.row>span:last-child{flex:0 1 42%;min-width:0;max-width:42%;text-align:right;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+table{table-layout:fixed;word-break:break-word} th,td{overflow-wrap:anywhere;word-break:break-word}
+button{flex:0 0 auto;white-space:nowrap;padding:9px 10px;font-size:11px}
+@media(max-width:560px){
+  .wrap{gap:10px}
+  .card{padding:12px;border-radius:16px}
+  .hero,.split,.grid4,.grid3,.grid2{grid-template-columns:1fr;gap:8px}
+  .kv{padding:9px}
+  .row{gap:7px;padding:7px 0}
+  .row .name,.row>span:first-child{max-width:54%}
+  .row .num,.row>span:last-child{max-width:46%;flex-basis:46%;font-size:11px}
+  .badge{font-size:9px;padding:5px 6px;letter-spacing:.045em}
+  .val{font-size:12px}
+  svg#spark{height:112px}
+}
+@media(max-width:430px){
+  h1{font-size:20px;letter-spacing:.025em}
+  .sub{font-size:9px;letter-spacing:.055em}
+  .price{font-size:31px}
+  .bigstate{font-size:20px;letter-spacing:.045em}
+  .command{font-size:15px;letter-spacing:.055em}
+  .copy{font-size:12px}
+  .row .name,.row>span:first-child{max-width:52%}
+  .row .num,.row>span:last-child{max-width:48%;flex-basis:48%;font-size:10.5px}
+}
+
+/* V7 Live Trigger Console */
+.console-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}
+.v7-command{font-size:clamp(24px,7vw,42px);font-weight:950;line-height:1.02;letter-spacing:.055em;text-transform:uppercase;overflow-wrap:anywhere;word-break:break-word}
+.v7-subline{font-family:Consolas,"SFMono-Regular",monospace;font-size:clamp(12px,3.2vw,15px);line-height:1.35;color:#eadcff;overflow-wrap:anywhere;word-break:break-word}
+.v7-pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 9px;margin:4px 4px 0 0;background:#151020;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.v7-log{max-height:260px;overflow:auto;border:1px solid rgba(255,255,255,.06);border-radius:13px;padding:4px;background:rgba(0,0,0,.18)}
+.v7-log-item{border-bottom:1px solid var(--line);padding:8px 6px;font-size:11px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}.v7-log-item:last-child{border-bottom:none}
+@media(max-width:920px){.console-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.v7-log{max-height:220px}.v7-pill{font-size:9px;padding:6px 7px}}
+
+
+/* V10 Fusion Council Layer */
+.v10-command{font-size:clamp(24px,7vw,42px);font-weight:950;letter-spacing:.08em;text-transform:uppercase;line-height:1.02;overflow-wrap:anywhere;word-break:break-word}
+.v10-council-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+.v10-orb{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;min-width:0;overflow:hidden}
+.v10-orb .score{font-size:clamp(22px,6vw,34px);font-weight:950;line-height:1;color:white;margin-top:5px}
+.v10-doctrine{font-size:13px;color:#eadcff;line-height:1.45;overflow-wrap:anywhere;word-break:break-word}
+.v10-table{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}
+.v10-line{border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:8px;background:rgba(0,0,0,.18);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+@media(max-width:920px){.v10-council-grid{grid-template-columns:1fr}}
+
+/* V10.6 Abstain Decomposition Patch */
+.abstain-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+.abstain-status{font-size:clamp(26px,7.2vw,44px);font-weight:950;line-height:1.02;letter-spacing:.06em;text-transform:uppercase;overflow-wrap:anywhere;word-break:break-word}
+.abstain-reason{font-size:13px;color:#eadcff;line-height:1.45;margin-top:8px;overflow-wrap:anywhere;word-break:break-word}
+.abstain-pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 9px;margin:4px 4px 0 0;background:#151020;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.abstain-meter{height:9px;border-radius:999px;background:#21122c;overflow:hidden;margin-top:7px}
+.abstain-meter>div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold),var(--red));transition:width .35s ease}
+.abstain-table{display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px}
+.abstain-line{border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:8px;background:rgba(0,0,0,.18);font-size:12px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:920px){.abstain-grid{grid-template-columns:1fr}}
+@media(max-width:430px){.abstain-pill{font-size:9px;padding:6px 7px}
+
+/* TARTARUS V4 WHISPER LAYER — mainstream add-on, no feed mutation */
+.tartarus-command{font-size:18px;font-weight:950;letter-spacing:.09em;text-transform:uppercase;margin-top:5px;color:#ffb86b;overflow-wrap:anywhere;line-height:1.15}.tartarus-command.green{color:#00ff9d}.tartarus-command.gold{color:#ffd166}.tartarus-command.red{color:#ff6b6b}.tartarus-command.blue{color:#7dd3fc}.tartarus-command.purple{color:#c084fc}.tartarus-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.tartarus-pill{display:inline-block;border:1px solid rgba(255,184,107,.35);border-radius:999px;padding:5px 7px;font-size:9px;text-transform:uppercase;color:#e8b276;margin:3px 3px 0 0;letter-spacing:.07em;overflow-wrap:anywhere}.tartarus-line{border-top:1px solid rgba(255,184,107,.18);padding:7px 0;font-size:11px;line-height:1.35;color:#f4d6bd;overflow-wrap:anywhere}.tartarus-note{font-size:11px;color:#d0a079;line-height:1.4;margin-top:7px;overflow-wrap:anywhere}.tartarus-bar{height:7px;background:#231007;border-radius:99px;overflow:hidden;margin-top:7px}.tartarus-fill{height:100%;width:0;background:linear-gradient(90deg,#5b1d00,#ff7a18,#ffd166);transition:width .35s ease}@media(max-width:430px){.tartarus-grid{grid-template-columns:1fr}.tartarus-command{font-size:16px}}
+
+/* TARTARUS v5 — Jupiter Tribunal */
+.tribunal-card{border:1px solid rgba(255,209,102,.35);background:linear-gradient(145deg,rgba(30,19,8,.98),rgba(10,7,3,.99));}
+.tribunal-command{font-size:clamp(20px,5.8vw,36px);font-weight:950;letter-spacing:.06em;text-transform:uppercase;line-height:1.05;overflow-wrap:anywhere;word-break:break-word;color:var(--gold);}
+.tribunal-pill{display:inline-block;border:1px solid rgba(255,209,102,.35);border-radius:999px;padding:7px 9px;margin:4px 4px 0 0;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#f8ddb0;background:rgba(0,0,0,.18);max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.tribunal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.tribunal-line{border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px;background:rgba(0,0,0,.18);font-size:12px;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+.tribunal-meter{height:9px;border-radius:999px;background:#261909;overflow:hidden;margin-top:8px}.tribunal-meter>div{height:100%;width:0;background:linear-gradient(90deg,#ff4d5e,#ffd166,#00ff9c);transition:width .35s ease}
+@media(max-width:700px){.tribunal-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.tribunal-grid{grid-template-columns:1fr}.tribunal-pill{font-size:9px;padding:6px 7px}}
+
+
+/* V11 — GEHENNA x TARTARUS VEIL OF FIRE */
+.v11-card{border-color:rgba(255,61,110,.55);background:linear-gradient(145deg,rgba(28,8,16,.98),rgba(8,4,10,.99));box-shadow:0 0 26px rgba(255,61,110,.12)}
+.v11-command{font-size:24px;font-weight:950;letter-spacing:.09em;text-transform:uppercase;margin-top:6px;line-height:1.1;color:#ffd166;overflow-wrap:anywhere}.v11-command.green{color:#41e696}.v11-command.red{color:#ff4d5e}.v11-command.gold{color:#ffd166}.v11-command.purple{color:#c084fc}.v11-command.blue{color:#7dd3fc}
+.v11-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.v11-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.v11-pill{display:inline-block;border:1px solid rgba(255,209,102,.32);border-radius:999px;padding:5px 8px;font-size:9px;text-transform:uppercase;color:#ffd166;margin:3px 3px 0 0;letter-spacing:.07em;overflow-wrap:anywhere;background:rgba(0,0,0,.22)}
+.v11-line{border-top:1px solid rgba(255,209,102,.15);padding:8px 0;font-size:11px;line-height:1.35;color:#f6e2c0;overflow-wrap:anywhere}.v11-meter{height:8px;background:#25100d;border-radius:99px;overflow:hidden;margin-top:9px}.v11-fill{height:100%;width:0;background:linear-gradient(90deg,#53000d,#ff3d6e,#ffd166,#41e696);transition:width .35s ease}.v11-note{font-size:11px;color:#d9af80;line-height:1.42;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:920px){.v11-grid,.v11-grid2{grid-template-columns:1fr 1fr}}@media(max-width:520px){.v11-grid,.v11-grid2{grid-template-columns:1fr}.v11-command{font-size:19px}}
+
+
+/* V11.3 — RESOLVED LIVE DUAL-LAYER CONTROL · TYPOGRAPHY NORMALIZED */
+.v113-card{border:1px solid rgba(255,179,71,.34);box-shadow:0 0 28px rgba(255,110,35,.08)}
+.v113-command{font-family:inherit;font-size:clamp(22px,6.4vw,40px);font-weight:950;letter-spacing:.065em;margin:8px 0;text-transform:uppercase;line-height:1.03;overflow-wrap:anywhere;word-break:break-word;color:#ffd166}
+.v113-command.green{color:#41e696}.v113-command.gold{color:#ffd166}.v113-command.red{color:#ff4d5e}.v113-command.blue{color:#7dd3fc}.v113-command.purple{color:#c084fc}.v113-command.orange{color:#ff9f1c}
+.v113-pill{display:inline-block;border:1px solid rgba(255,209,102,.38);border-radius:999px;padding:6px 8px;margin:4px 4px 0 0;background:rgba(255,209,102,.06);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#ffe6a3;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.v113-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.v113-line{border-top:1px solid rgba(255,209,102,.18);border-left:0;border-right:0;border-bottom:0;border-radius:0;padding:7px 0;margin:0;background:transparent;font-size:11px;line-height:1.35;color:#f4dfb3;overflow-wrap:anywhere;word-break:break-word}
+.v113-action{border-radius:18px;padding:14px;background:rgba(255,179,71,.08);border:1px solid rgba(255,179,71,.24);margin-top:12px}
+.v113-btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:9px 10px;margin:4px;font-weight:900;letter-spacing:.07em;font-size:11px;text-transform:uppercase}
+@media(max-width:920px){.v113-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.v113-grid{grid-template-columns:1fr}.v113-command{font-size:20px}}
+
+
+/* V11.7 — LIVE REFLOW CONTROL */
+.v117-card{border:1px solid rgba(125,211,252,.36);box-shadow:0 0 30px rgba(125,211,252,.08), inset 0 0 22px rgba(255,179,71,.035)}
+.v117-command{font-family:inherit;font-size:clamp(22px,6.2vw,39px);font-weight:950;letter-spacing:.06em;margin:8px 0;text-transform:uppercase;line-height:1.03;overflow-wrap:anywhere;word-break:break-word;color:#7dd3fc}
+.v117-command.green{color:#41e696}.v117-command.gold{color:#ffd166}.v117-command.red{color:#ff4d5e}.v117-command.blue{color:#7dd3fc}.v117-command.purple{color:#c084fc}.v117-command.orange{color:#ff9f1c}
+.v117-pill{display:inline-block;border:1px solid rgba(125,211,252,.38);border-radius:999px;padding:6px 8px;margin:4px 4px 0 0;background:rgba(125,211,252,.06);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#dff6ff;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.v117-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.v117-line{border-top:1px solid rgba(125,211,252,.16);border-left:0;border-right:0;border-bottom:0;border-radius:0;padding:7px 0;margin:0;background:transparent;font-size:11px;line-height:1.35;color:#d7ecff;overflow-wrap:anywhere;word-break:break-word}
+.v117-action{border-radius:18px;padding:14px;background:rgba(125,211,252,.07);border:1px solid rgba(125,211,252,.22);margin-top:12px}
+.v117-btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:9px 10px;margin:4px;font-weight:900;letter-spacing:.07em;font-size:11px;text-transform:uppercase}
+@media(max-width:920px){.v117-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.v117-grid{grid-template-columns:1fr}.v117-command{font-size:20px}}
+
+
+
+
+
+/* V11.7.2 — STRICT TYPOGRAPHY UNIFICATION PATCH
+   Visual-only. Forces the V11.7/Reflow panel to use the exact same type scale as the rest of the dashboard.
+   No live feed, WebSocket, Gehenna, Tartarus, reflow, lock, cooldown, daily-cap, or execution logic is changed. */
+.v117-card,
+.v117-card *{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+}
+
+/* Match base dashboard .bigstate exactly. */
+.v117-card .bigstate{
+  font-size:30px !important;
+  letter-spacing:.08em !important;
+  line-height:1.08 !important;
+  font-weight:950 !important;
+  text-transform:uppercase !important;
+}
+
+/* Match base dashboard .command exactly; previous V11.7 command was oversized. */
+.v117-command{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+  font-size:20px !important;
+  line-height:1.18 !important;
+  font-weight:950 !important;
+  letter-spacing:.10em !important;
+  text-transform:uppercase !important;
+  margin:5px 0 6px !important;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+
+/* Match base dashboard body copy. */
+.v117-card .copy{
+  font-size:13px !important;
+  line-height:1.48 !important;
+  letter-spacing:0 !important;
+  font-weight:400 !important;
+}
+
+/* Make V11.7 pills visually identical to the dashboard badges. */
+.v117-pill{
+  display:inline-block !important;
+  border:1px solid var(--line) !important;
+  border-radius:999px !important;
+  padding:6px 8px !important;
+  margin:4px 4px 0 0 !important;
+  background:#151020 !important;
+  color:var(--muted) !important;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+  font-size:10px !important;
+  line-height:1.2 !important;
+  letter-spacing:.07em !important;
+  text-transform:uppercase !important;
+  font-weight:400 !important;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+
+/* Match existing dashboard labels, values, small helper text, rows, and buttons. */
+.v117-card .lbl{
+  font-size:10px !important;
+  line-height:1.2 !important;
+  letter-spacing:.08em !important;
+  font-weight:400 !important;
+}
+.v117-card .val{
+  font-family:Consolas,"SFMono-Regular",monospace !important;
+  font-size:13px !important;
+  line-height:1.25 !important;
+  font-weight:850 !important;
+}
+.v117-card .small{
+  font-size:10px !important;
+  line-height:1.35 !important;
+  letter-spacing:0 !important;
+  font-weight:400 !important;
+}
+.v117-line{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+  font-size:11px !important;
+  line-height:1.35 !important;
+  letter-spacing:0 !important;
+  font-weight:400 !important;
+}
+.v117-action .lbl,
+.v117-action b{
+  font-size:10px !important;
+  line-height:1.2 !important;
+  letter-spacing:.08em !important;
+  font-weight:400 !important;
+  text-transform:uppercase !important;
+}
+.v117-btn{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+  font-size:11px !important;
+  line-height:1.2 !important;
+  letter-spacing:.09em !important;
+  font-weight:900 !important;
+}
+
+@media(max-width:560px){
+  .v117-card .bigstate{font-size:24px !important;}
+  .v117-command{font-size:20px !important;letter-spacing:.10em !important;}
+}
+@media(max-width:430px){
+  .v117-card .bigstate{font-size:23px !important;}
+  .v117-command{font-size:19px !important;letter-spacing:.085em !important;}
+  .v117-card .copy{font-size:12px !important;}
+}
+
+
+/* V11.8.2 — TOP LIVE PRICE STRIP
+   Visual-only mirror of existing livePrice feed. Feed logic unchanged. */
+.top-live-strip{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 0 12px;padding:10px 12px;
+  border:1px solid rgba(125,211,252,.28);
+  border-radius:18px;
+  background:linear-gradient(135deg,rgba(11,10,18,.96),rgba(18,15,27,.92));
+  box-shadow:0 14px 34px rgba(0,0,0,.34),0 0 22px rgba(125,211,252,.06);
+  backdrop-filter:blur(12px);
+}
+.top-live-left{min-width:0}
+.top-live-kicker{font-size:9px;line-height:1.1;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:850}
+.top-live-value{font-family:Consolas,"SFMono-Regular",monospace;font-size:clamp(24px,7vw,42px);line-height:1;font-weight:950;letter-spacing:.015em;color:#fff;margin-top:4px}
+.top-live-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:96px}
+.top-live-status{font-size:9px;line-height:1.1;letter-spacing:.10em;text-transform:uppercase;color:var(--muted);font-weight:850;text-align:right}
+.top-live-clock{font-family:Consolas,"SFMono-Regular",monospace;font-size:11px;color:var(--blue);font-weight:850;text-align:right;white-space:nowrap}
+@media(max-width:540px){
+  .top-live-strip{border-radius:14px;padding:9px 10px;margin-bottom:10px}
+  .top-live-right{min-width:78px}
+  .top-live-status{font-size:8px}
+  .top-live-clock{font-size:10px}
+}
+
+
+/* V11.8 — OPERATOR CONSOLE UI RESTRUCTURE
+   Layout-only, readability-first layer. Trading logic is unchanged. */
+.operator-console{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:stretch}
+.op-hero{border:1px solid rgba(255,209,102,.34);background:linear-gradient(145deg,rgba(30,22,12,.98),rgba(8,6,13,.99));box-shadow:0 0 36px rgba(255,209,102,.09),0 16px 42px rgba(0,0,0,.38)}
+.op-kicker{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.25;margin-bottom:8px}
+.op-final{font-size:clamp(34px,8.4vw,78px);font-weight:980;line-height:.94;letter-spacing:.035em;text-transform:uppercase;overflow-wrap:anywhere;word-break:break-word;margin:4px 0 8px;color:#fff}
+.op-action{font-size:clamp(16px,4vw,27px);font-weight:950;line-height:1.08;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere;margin:4px 0 10px;color:var(--gold)}
+.op-reason{font-size:14px;line-height:1.5;color:#e9dcf7;margin:8px 0 0;max-width:76ch}
+.op-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.op-badge{border:1px solid var(--line);border-radius:999px;padding:7px 9px;background:rgba(255,255,255,.045);font-size:10px;color:var(--muted);letter-spacing:.075em;text-transform:uppercase;line-height:1.2}
+.readiness-card{border-color:rgba(125,211,252,.28)}.readiness-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.readiness-score{font-size:30px;font-weight:950;letter-spacing:.06em;color:var(--blue);line-height:1}.readiness-label{font-size:10px;color:var(--muted);letter-spacing:.10em;text-transform:uppercase}.readiness-bar{height:11px;border-radius:999px;background:#171020;border:1px solid rgba(255,255,255,.07);overflow:hidden;margin:12px 0}.readiness-fill{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--orange),var(--gold),var(--green));transition:width .35s ease}.gate-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.gate-card{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px;background:rgba(0,0,0,.24);min-width:0}.gate-name{font-size:9px;line-height:1.1;color:var(--muted);letter-spacing:.10em;text-transform:uppercase}.gate-state{font-size:13px;font-weight:950;line-height:1.15;margin-top:6px;text-transform:uppercase;overflow-wrap:anywhere}.gate-card.open{border-color:rgba(65,230,150,.34);background:rgba(65,230,150,.055)}.gate-card.watch{border-color:rgba(255,209,102,.35);background:rgba(255,209,102,.055)}.gate-card.closed{border-color:rgba(255,77,94,.30);background:rgba(255,77,94,.05)}.gate-card.neutral{border-color:rgba(125,211,252,.26);background:rgba(125,211,252,.045)}
+.operator-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.op-section-title{font-size:10px;line-height:1.2;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}.op-detail-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:9px 0}.op-detail-row:first-child{border-top:none}.op-detail-row span:first-child{font-size:10px;color:var(--muted);letter-spacing:.075em;text-transform:uppercase;line-height:1.25}.op-detail-row span:last-child{font-family:Consolas,"SFMono-Regular",monospace;font-size:12px;font-weight:850;text-align:right;line-height:1.25;overflow-wrap:anywhere}.operator-note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:10px}.deep-divider{display:flex;align-items:center;gap:10px;margin:4px 0 -4px}.deep-divider:before,.deep-divider:after{content:"";height:1px;background:var(--line);flex:1}.deep-divider span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.op-final.green,.op-action.green{color:var(--green)}.op-final.red,.op-action.red{color:var(--red)}.op-final.gold,.op-action.gold{color:var(--gold)}.op-final.orange,.op-action.orange{color:var(--orange)}.op-final.blue,.op-action.blue{color:var(--blue)}.op-final.purple,.op-action.purple{color:var(--purple)}
+@media(max-width:980px){.operator-console,.operator-grid{grid-template-columns:1fr}.gate-strip{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:540px){body{padding:10px}.operator-console{gap:10px}.op-final{font-size:clamp(30px,12vw,48px)}.op-action{font-size:clamp(15px,5.4vw,21px)}.gate-strip{grid-template-columns:1fr 1fr}.op-reason{font-size:13px}.op-hero{padding:14px}.readiness-score{font-size:25px}}
+
+
+/* MOLOCH v4 — LIVE SIREN STRIP
+   Warning-only early-fire layer. It never grants execution authority. */
+.moloch-strip{
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:12px;align-items:stretch;
+  border:1px solid rgba(255,159,67,.28);border-radius:18px;padding:12px;
+  background:linear-gradient(135deg,rgba(28,13,9,.94),rgba(15,10,18,.92));
+  box-shadow:0 14px 34px rgba(0,0,0,.30),0 0 24px rgba(255,159,67,.055);
+}
+.moloch-main{min-width:0}.moloch-kicker{font-size:9px;line-height:1.15;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:900}
+.moloch-state{font-size:clamp(22px,5.8vw,36px);line-height:1.02;font-weight:950;letter-spacing:.075em;text-transform:uppercase;margin-top:4px;color:var(--orange);overflow-wrap:anywhere}
+.moloch-action{font-size:12px;line-height:1.35;color:#f7dfc8;margin-top:6px;font-weight:750}
+.moloch-meta{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;justify-content:flex-end}.moloch-pill{border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:6px 8px;font-size:10px;line-height:1.1;letter-spacing:.07em;text-transform:uppercase;background:rgba(0,0,0,.24);color:var(--muted);font-weight:850;text-align:center}
+.moloch-strip.green{border-color:rgba(65,230,150,.35);background:linear-gradient(135deg,rgba(8,28,19,.94),rgba(12,12,20,.92))}.moloch-strip.green .moloch-state{color:var(--green)}
+.moloch-strip.yellow{border-color:rgba(255,209,102,.38);background:linear-gradient(135deg,rgba(33,24,7,.94),rgba(13,11,18,.92))}.moloch-strip.yellow .moloch-state{color:var(--gold)}
+.moloch-strip.orange{border-color:rgba(255,159,67,.40);background:linear-gradient(135deg,rgba(35,16,6,.94),rgba(16,10,17,.92))}.moloch-strip.orange .moloch-state{color:var(--orange)}
+.moloch-strip.red{border-color:rgba(255,77,94,.38);background:linear-gradient(135deg,rgba(35,8,12,.94),rgba(14,9,16,.92))}.moloch-strip.red .moloch-state{color:var(--red)}
+.moloch-strip.black{border-color:rgba(255,77,94,.55);background:linear-gradient(135deg,rgba(6,3,5,.98),rgba(28,6,9,.94))}.moloch-strip.black .moloch-state{color:var(--red);text-shadow:0 0 14px rgba(255,77,94,.22)}
+.moloch-strip.blue{border-color:rgba(125,211,252,.25);background:linear-gradient(135deg,rgba(8,14,22,.95),rgba(13,10,18,.92))}.moloch-strip.blue .moloch-state{color:var(--blue)}
+@media(max-width:680px){.moloch-strip{grid-template-columns:1fr}.moloch-meta{justify-content:flex-start}.moloch-action{font-size:12px}.moloch-pill{font-size:9px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top-live-strip" id="topLiveStrip">
+    <div class="top-live-left">
+      <div class="top-live-kicker">Live 1000PEPEUSDT price</div>
+      <div class="top-live-value" id="topLivePrice">—</div>
+    </div>
+    <div class="top-live-right">
+      <div class="top-live-status" id="topLiveStatus">Awaiting feed</div>
+      <div class="top-live-clock" id="topLiveClock">KL —</div>
+    </div>
+  </div>
+
+  <div class="moloch-strip blue" id="molochV4Strip">
+    <div class="moloch-main">
+      <div class="moloch-kicker">Moloch v4 · loose early-fire siren · warning only</div>
+      <div class="moloch-state" id="molochV4State">MOLOCH MEMORY BUILDING</div>
+      <div class="moloch-action" id="molochV4Action">No entry. Await Gehenna / Tartarus / Jupiter crown.</div>
+    </div>
+    <div class="moloch-meta">
+      <span class="moloch-pill" id="molochV4Grade">GRADE: —</span>
+      <span class="moloch-pill" id="molochV4Fire">FIRE: —</span>
+      <span class="moloch-pill" id="molochV4Pressure">PRESSURE: —</span>
+      <span class="moloch-pill" id="molochV4Doctrine">NO EXECUTION AUTHORITY</span>
+    </div>
+  </div>
+
+
+  <div class="operator-console" id="v118OperatorConsole">
+    <div class="card op-hero">
+      <div class="op-kicker">Gehenna V11.8.3 · Operator Console · first-glance command</div>
+      <div class="op-final blue" id="v118FinalCommand">WAITING FOR MEMORY</div>
+      <div class="op-action blue" id="v118OperatorAction">STAND DOWN</div>
+      <p class="op-reason" id="v118Reason">Live tape has not built enough rolling memory yet.</p>
+      <div class="op-meta">
+        <span class="op-badge" id="v118AuthorityBadge">AUTHORITY: —</span>
+        <span class="op-badge" id="v118SideBadge">SIDE: —</span>
+        <span class="op-badge" id="v118RiskBadge">RISK: —</span>
+        <span class="op-badge" id="v118LockBadge">LOCK: —</span>
+      </div>
+    </div>
+    <div class="card readiness-card">
+      <div class="readiness-top">
+        <div><div class="readiness-label">Trade readiness</div><div class="operator-note" id="v118ReadinessText">Awaiting live state.</div></div>
+        <div class="readiness-score" id="v118ReadinessScore">0 / 5</div>
+      </div>
+      <div class="readiness-bar"><div class="readiness-fill" id="v118ReadinessFill"></div></div>
+      <div class="gate-strip">
+        <div class="gate-card neutral" id="v118GateFeed"><div class="gate-name">Feed</div><div class="gate-state">WAIT</div></div>
+        <div class="gate-card neutral" id="v118GateSignal"><div class="gate-name">Signal</div><div class="gate-state">WAIT</div></div>
+        <div class="gate-card neutral" id="v118GateFilter"><div class="gate-name">Antilaw</div><div class="gate-state">WAIT</div></div>
+        <div class="gate-card neutral" id="v118GateLock"><div class="gate-name">Lock</div><div class="gate-state">WAIT</div></div>
+        <div class="gate-card neutral" id="v118GateRisk"><div class="gate-name">Risk</div><div class="gate-state">WAIT</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="operator-grid">
+    <div class="card">
+      <div class="op-section-title">Action / no-trade explanation</div>
+      <div id="v118ActionRows"></div>
+      <p class="operator-note" id="v118PlainText">The console speaks first, then the laws explain below.</p>
+    </div>
+    <div class="card">
+      <div class="op-section-title">Council traffic lights</div>
+      <div id="v118CouncilRows"></div>
+    </div>
+  </div>
+  <div class="deep-divider"><span>Deep diagnostics below</span></div>
+  <div class="hero">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><h1>Gehenna Edge V11.8.3</h1><div class="sub">Operator Console UI · Moloch v4 Live Siren Strip · Live Reflow Control</div></div><button id="syncBtn">SYNC</button></div>
+      <div class="price" id="livePrice">—</div><div class="status" id="feedStatus">summoning live feed…</div><svg id="spark" viewBox="0 0 800 132" preserveAspectRatio="none"></svg>
+      <div class="grid4" style="margin-top:8px"><div class="kv"><div class="lbl">Feed Source</div><div class="val" id="feedSource">—</div></div><div class="kv"><div class="lbl">KL Clock</div><div class="val" id="mytClock">—</div></div><div class="kv"><div class="lbl">24h Range</div><div class="val" id="range24">—</div></div><div class="kv"><div class="lbl">Candle Memory</div><div class="val" id="memoryStat">—</div></div></div>
+    </div>
+    <div class="card danger"><div class="lbl">Final Command</div><div class="bigstate" id="commandState">WAITING FOR MEMORY</div><div class="command" id="commandText">NO EDGE</div><p class="copy" id="commandWhy">Live tape has not built enough rolling memory yet.</p><div><span class="badge" id="signalBadge">SIGNAL: —</span><span class="badge" id="confBadge">CONF: —</span><span class="badge" id="ruleBadge">RULE: —</span></div></div>
+  </div>
+  <div class="grid4"><div class="card"><h3 class="lbl">Ignition Score</h3><div class="bigstate" id="ignitionScore">—</div><div class="bar"><div class="fill" id="ignitionFill"></div></div></div><div class="card"><h3 class="lbl">Long Permission</h3><div class="bigstate green" id="longScore">—</div><div class="bar"><div class="fill" id="longFill"></div></div></div><div class="card"><h3 class="lbl">Short Permission</h3><div class="bigstate red" id="shortScore">—</div><div class="bar"><div class="fill" id="shortFill"></div></div></div><div class="card"><h3 class="lbl">Abstain Risk</h3><div class="bigstate gold" id="abstainScore">—</div><div class="bar"><div class="fill" id="abstainFill"></div></div></div></div>
+<div class="abstain-grid" id="abstainDecompositionCard">
+    <div class="card danger">
+      <div class="lbl">V10.6 Abstain Decomposition · Why The Gate Refuses</div>
+      <div class="abstain-status gold" id="abstainType">AWAITING LIVE MEMORY</div>
+      <p class="abstain-reason" id="abstainWhy">Gehenna will split ABSTAIN into hard block, soft wait, watch only, cooldown, shadow, Simpson, Jupiter delay, V7 forming, or human pulse forming.</p>
+      <div style="margin-top:8px">
+        <span class="abstain-pill" id="abstainSeverityPill">SEVERITY: —</span>
+        <span class="abstain-pill" id="abstainPrimaryGatePill">PRIMARY GATE: —</span>
+        <span class="abstain-pill" id="abstainActionPill">ACTION: —</span>
+      </div>
+      <div class="abstain-meter"><div id="abstainDecompFill"></div></div>
+    </div>
+    <div class="card">
+      <div class="lbl">Gate Breakdown</div>
+      <div class="abstain-table" id="abstainBreakdownRows">
+        <div class="abstain-line small">The next live state will show exactly why the command is ABSTAIN or WATCH, instead of hiding behind one word.</div>
+      </div>
+      <p class="small" style="margin-top:10px">V10.6 law: refusal is useful only when the dashboard tells you what kind of refusal it is.</p>
+    </div>
+  </div>
+
+  
+  <div class="console-grid">
+    <div class="card danger">
+      <div class="lbl">V7 Live Trigger Console</div>
+      <div class="v7-command" id="v7Command">AWAITING LIVE FIRE</div>
+      <div class="v7-subline" id="v7Doctrine" style="margin-top:8px">Cooldown, duplicate suppression, gate alignment and kill-switch discipline are armed.</div>
+      <div style="margin-top:8px">
+        <span class="v7-pill" id="v7RulePill">RULE: —</span>
+        <span class="v7-pill" id="v7BracketPill">BRACKET: —</span>
+        <span class="v7-pill" id="v7CooldownPill">COOLDOWN: —</span>
+        <span class="v7-pill" id="v7ModePill">MODE: STRICT TIER-1</span>
+      </div>
+      <div class="grid3" style="margin-top:10px">
+        <div class="kv"><div class="lbl">Next Eligible</div><div class="val" id="v7NextEligible">—</div></div>
+        <div class="kv"><div class="lbl">Kill Reason</div><div class="val" id="v7KillReason">—</div></div>
+        <div class="kv"><div class="lbl">Daily Doctrine</div><div class="val" id="v7DailyDoctrine">3–7 strict trades/day</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Session Signal Log</div>
+      <div class="small" id="v7Stats" style="margin:6px 0 8px">No session triggers yet.</div>
+      <div class="v7-log" id="v7Log"><div class="v7-log-item small">The console will log EXECUTE, CAUTION, WATCH and ABSTAIN state changes without duplicate spam.</div></div>
+    </div>
+  </div>
+
+  <div class="v10-council-grid">
+    <div class="card danger">
+      <div class="lbl">V10 Fusion Council · Jupiter Crown</div>
+      <div class="v10-command" id="v10CouncilCommand">AWAITING COUNCIL</div>
+      <p class="v10-doctrine" id="v10CouncilWhy">Machine, human pulse, shadow inversion and Simpson integrity are waiting for live state memory.</p>
+      <div style="margin-top:8px">
+        <span class="v7-pill" id="v10MachinePill">V7: —</span>
+        <span class="v7-pill" id="v10HumanPill">V8: —</span>
+        <span class="v7-pill" id="v10ShadowPill">V9: —</span>
+        <span class="v7-pill" id="v10SimpsonPill">SIMPSON: —</span>
+        <span class="v7-pill" id="v10JupiterPill">JUPITER: —</span>
+      </div>
+      <div class="grid4" style="margin-top:10px">
+        <div class="v10-orb"><div class="lbl">Human Short Pulse</div><div class="score red" id="v10HumanShort">—</div></div>
+        <div class="v10-orb"><div class="lbl">Human Long Pulse</div><div class="score green" id="v10HumanLong">—</div></div>
+        <div class="v10-orb"><div class="lbl">Shadow Risk</div><div class="score gold" id="v10ShadowRisk">—</div></div>
+        <div class="v10-orb"><div class="lbl">Simpson Integrity</div><div class="score purple" id="v10SimpsonIntegrity">—</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Council Breakdown</div>
+      <div class="v10-table" id="v10CouncilRows"><div class="v10-line small">V10 will show whether the signal is machine-only, human-confirmed, shadow-blocked, Simpson-rejected, or Jupiter-crowned.</div></div>
+      <p class="small" style="margin-top:10px">V10 law: an execution is not crowned until machine, human, shadow, Simpson and Jupiter resolve contradiction.</p>
+    </div>
+  </div>
+  <div class="split"><div class="card"><div class="lbl">Live V6.5 Feature State</div><div id="featureRows"></div></div><div class="card"><div class="lbl">V5 Tier-1 Rule Monitor</div><div id="ruleRows"></div></div></div>
+  <div class="split"><div class="card"><div class="lbl">Kill-Switch / Gate Logic</div><div id="killRows"></div></div>
+<div class="card" id="tartarusV4Card"><div class="lbl">Tartarus v4 · Forbidden Whisper Layer</div><div class="bigstate" id="tartarusState">THE LITTLE BROTHER IS LISTENING</div><div class="tartarus-command" id="tartarusCommand">NO FORBIDDEN FIRE</div><p class="copy" id="tartarusWhy">Tartarus watches rejected core-cluster fire. It does not execute. It whispers what Gehenna refused.</p><div><span class="tartarus-pill" id="tartarusRulePill">RULE: —</span><span class="tartarus-pill" id="tartarusBracketPill">BRACKET: —</span><span class="tartarus-pill" id="tartarusPermissionPill">PERMISSION: WATCH ONLY</span></div><div class="tartarus-bar"><div class="tartarus-fill" id="tartarusFill"></div></div><div class="tartarus-grid"><div class="kv"><div class="lbl">Forbidden Pressure</div><div class="val gold" id="tartarusPressure">—</div><div class="small">unborn fire score</div></div><div class="kv"><div class="lbl">Gehenna Relation</div><div class="val blue" id="tartarusRelation">—</div><div class="small">abstain / watch / execute</div></div><div class="kv"><div class="lbl">Tartarus Bias</div><div class="val" id="tartarusBias">—</div><div class="small">forbidden side</div></div><div class="kv"><div class="lbl">Hydra Risk</div><div class="val" id="tartarusHydra">—</div><div class="small">two-sided beast warning</div></div></div><div id="tartarusRows" style="margin-top:8px"></div><p class="tartarus-note">Doctrine: Gehenna executes. Tartarus whispers. Jupiter must crown before forbidden fire becomes future law.</p></div>
+<div class="card"><div class="lbl">Live Notes</div><p class="copy" id="liveNotes">This browser-side live patch uses the V6 all-37 production memory and V5 rule monitor. Exact historical validation remains the V3.5/V4/V5 CSV evidence; live mode calculates fresh rolling features from incoming tape.</p><div class="small">No fees, spread, slippage or funding are applied. Entry doctrine remains: signal appears → enter at next 1-minute open only if all gates agree.</div></div></div>
+</div>
+<div class="card tribunal-card" id="tartarusV5TribunalCard">
+  <div class="lbl">Tartarus v5 · Jupiter Tribunal</div>
+  <div class="tribunal-command" id="tribunalCommand">AWAITING FORBIDDEN CASE</div>
+  <p class="copy" id="tribunalWhy">Jupiter will judge whether the Tartarus whisper is poison, delay, probation, or irrelevant. Gehenna still owns execution.</p>
+  <div>
+    <span class="tribunal-pill" id="tribunalVerdictPill">VERDICT: —</span>
+    <span class="tribunal-pill" id="tribunalAuthorityPill">AUTHORITY: NO EXECUTION</span>
+    <span class="tribunal-pill" id="tribunalRulePill">RULE: —</span>
+  </div>
+  <div class="tribunal-meter"><div id="tribunalFill"></div></div>
+  <div class="tribunal-grid">
+    <div class="kv"><div class="lbl">Jupiter Score</div><div class="val gold" id="tribunalScore">—</div><div class="small">probation strength</div></div>
+    <div class="kv"><div class="lbl">Poison Risk</div><div class="val red" id="tribunalPoison">—</div><div class="small">why Jupiter rejects</div></div>
+    <div class="kv"><div class="lbl">Gehenna Status</div><div class="val blue" id="tribunalGehenna">—</div><div class="small">execution relation</div></div>
+    <div class="kv"><div class="lbl">Final Action</div><div class="val" id="tribunalAction">—</div><div class="small">operator instruction</div></div>
+  </div>
+  <div id="tribunalRows" style="margin-top:8px"></div>
+  <p class="tartarus-note">Doctrine: Tartarus whispers. Jupiter judges. Gehenna alone executes.</p>
+</div>
+
+<div class="card v11-card" id="v11VeilOfFireCard">
+  <div class="lbl">Gehenna V11 · Tartarus Veil of Fire</div>
+  <div class="bigstate" id="v11State">THE VEIL IS CLOSED</div>
+  <div class="v11-command" id="v11Command">AWAITING DUAL-LAYER MEMORY</div>
+  <p class="copy" id="v11Why">V11 fuses Gehenna execution law with Tartarus probation fire. It does not let forbidden fire execute blindly; it shows whether the veil is clean enough to watch, delay, reject, or obey Gehenna.</p>
+  <div>
+    <span class="v11-pill" id="v11AuthorityPill">AUTHORITY: GEHENNA PRIMARY</span>
+    <span class="v11-pill" id="v11TartarusPill">TARTARUS: —</span>
+    <span class="v11-pill" id="v11RiskPill">RISK: —</span>
+    <span class="v11-pill" id="v11BracketPill">BRACKET: —</span>
+  </div>
+  <div class="v11-meter"><div class="v11-fill" id="v11Fill"></div></div>
+  <div class="v11-grid">
+    <div class="kv"><div class="lbl">Gehenna Command</div><div class="val" id="v11GehennaCmd">—</div><div class="small">primary execution law</div></div>
+    <div class="kv"><div class="lbl">Tartarus Whisper</div><div class="val gold" id="v11TartarusCmd">—</div><div class="small">probation forbidden fire</div></div>
+    <div class="kv"><div class="lbl">Jupiter Tribunal</div><div class="val blue" id="v11JupiterCmd">—</div><div class="small">reject / delay / probation</div></div>
+    <div class="kv"><div class="lbl">Council Action</div><div class="val" id="v11Action">—</div><div class="small">operator instruction</div></div>
+  </div>
+  <div class="v11-grid2">
+    <div><div class="lbl">Veil Decomposition</div><div id="v11Rows"></div></div>
+    <div><div class="lbl">Probation Evidence</div><div id="v11EvidenceRows"></div></div>
+  </div>
+  <p class="v11-note">V11 law: Gehenna executes the clean law. Tartarus exposes forbidden rescue fire. Jupiter decides whether the veil opens only as probation watch.</p>
+</div>
+
+
+<style>
+/* V11.1 — LIVE FIRE CONTROL HARDENING */
+.v111-card{border-color:rgba(255,77,94,.42);box-shadow:0 0 0 1px rgba(255,77,94,.08), 0 0 34px rgba(255,77,94,.08) inset}
+.v111-command{font-size:clamp(22px,6.4vw,40px);font-weight:950;letter-spacing:.065em;text-transform:uppercase;line-height:1.03;overflow-wrap:anywhere;color:#ffd166}
+.v111-command.green{color:#41e696}.v111-command.gold{color:#ffd166}.v111-command.red{color:#ff4d5e}.v111-command.blue{color:#7dd3fc}.v111-command.purple{color:#c084fc}.v111-command.orange{color:#ff9f1c}
+.v111-pill{display:inline-block;border:1px solid rgba(255,209,102,.38);background:rgba(255,209,102,.06);border-radius:999px;padding:6px 8px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#ffe6a3;margin:4px 4px 0 0;overflow-wrap:anywhere}
+.v111-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.v111-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.v111-line{border-top:1px solid rgba(255,209,102,.18);padding:7px 0;font-size:11px;line-height:1.35;color:#f4dfb3;overflow-wrap:anywhere}
+.v111-meter{height:8px;background:#211107;border-radius:99px;overflow:hidden;margin-top:9px}.v111-fill{height:100%;width:0;background:linear-gradient(90deg,#321000,#ff4d5e,#ffd166,#41e696);transition:width .35s ease}
+@media(max-width:920px){.v111-grid,.v111-grid2{grid-template-columns:1fr 1fr}}@media(max-width:520px){.v111-grid,.v111-grid2{grid-template-columns:1fr}.v111-command{font-size:20px}}
+
+/* V11.3 — RESOLVED LIVE DUAL-LAYER CONTROL · TYPOGRAPHY NORMALIZED */
+.v113-card{border:1px solid rgba(255,179,71,.34);box-shadow:0 0 28px rgba(255,110,35,.08)}
+.v113-command{font-family:inherit;font-size:clamp(22px,6.4vw,40px);font-weight:950;letter-spacing:.065em;margin:8px 0;text-transform:uppercase;line-height:1.03;overflow-wrap:anywhere;word-break:break-word;color:#ffd166}
+.v113-command.green{color:#41e696}.v113-command.gold{color:#ffd166}.v113-command.red{color:#ff4d5e}.v113-command.blue{color:#7dd3fc}.v113-command.purple{color:#c084fc}.v113-command.orange{color:#ff9f1c}
+.v113-pill{display:inline-block;border:1px solid rgba(255,209,102,.38);border-radius:999px;padding:6px 8px;margin:4px 4px 0 0;background:rgba(255,209,102,.06);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#ffe6a3;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.v113-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.v113-line{border-top:1px solid rgba(255,209,102,.18);border-left:0;border-right:0;border-bottom:0;border-radius:0;padding:7px 0;margin:0;background:transparent;font-size:11px;line-height:1.35;color:#f4dfb3;overflow-wrap:anywhere;word-break:break-word}
+.v113-action{border-radius:18px;padding:14px;background:rgba(255,179,71,.08);border:1px solid rgba(255,179,71,.24);margin-top:12px}
+.v113-btn{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:9px 10px;margin:4px;font-weight:900;letter-spacing:.07em;font-size:11px;text-transform:uppercase}
+@media(max-width:920px){.v113-grid{grid-template-columns:1fr 1fr}}@media(max-width:520px){.v113-grid{grid-template-columns:1fr}.v113-command{font-size:20px}}
+
+
+
+/* V11.7.2 — STRICT TYPOGRAPHY UNIFICATION PATCH
+   Visual-only. Forces the V11.7/Reflow panel to use the exact same type scale as the rest of the dashboard.
+   No live feed, WebSocket, Gehenna, Tartarus, reflow, lock, cooldown, daily-cap, or execution logic is changed. */
+.v117-card,
+.v117-card *{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+}
+
+/* Match base dashboard .bigstate exactly. */
+.v117-card .bigstate{
+  font-size:30px !important;
+  letter-spacing:.08em !important;
+  line-height:1.08 !important;
+  font-weight:950 !important;
+  text-transform:uppercase !important;
+}
+
+/* Match base dashboard .command exactly; previous V11.7 command was oversized. */
+.v117-command{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+  font-size:20px !important;
+  line-height:1.18 !important;
+  font-weight:950 !important;
+  letter-spacing:.10em !important;
+  text-transform:uppercase !important;
+  margin:5px 0 6px !important;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+
+/* Match base dashboard body copy. */
+.v117-card .copy{
+  font-size:13px !important;
+  line-height:1.48 !important;
+  letter-spacing:0 !important;
+  font-weight:400 !important;
+}
+
+/* Make V11.7 pills visually identical to the dashboard badges. */
+.v117-pill{
+  display:inline-block !important;
+  border:1px solid var(--line) !important;
+  border-radius:999px !important;
+  padding:6px 8px !important;
+  margin:4px 4px 0 0 !important;
+  background:#151020 !important;
+  color:var(--muted) !important;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+  font-size:10px !important;
+  line-height:1.2 !important;
+  letter-spacing:.07em !important;
+  text-transform:uppercase !important;
+  font-weight:400 !important;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+
+/* Match existing dashboard labels, values, small helper text, rows, and buttons. */
+.v117-card .lbl{
+  font-size:10px !important;
+  line-height:1.2 !important;
+  letter-spacing:.08em !important;
+  font-weight:400 !important;
+}
+.v117-card .val{
+  font-family:Consolas,"SFMono-Regular",monospace !important;
+  font-size:13px !important;
+  line-height:1.25 !important;
+  font-weight:850 !important;
+}
+.v117-card .small{
+  font-size:10px !important;
+  line-height:1.35 !important;
+  letter-spacing:0 !important;
+  font-weight:400 !important;
+}
+.v117-line{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+  font-size:11px !important;
+  line-height:1.35 !important;
+  letter-spacing:0 !important;
+  font-weight:400 !important;
+}
+.v117-action .lbl,
+.v117-action b{
+  font-size:10px !important;
+  line-height:1.2 !important;
+  letter-spacing:.08em !important;
+  font-weight:400 !important;
+  text-transform:uppercase !important;
+}
+.v117-btn{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif !important;
+  font-size:11px !important;
+  line-height:1.2 !important;
+  letter-spacing:.09em !important;
+  font-weight:900 !important;
+}
+
+@media(max-width:560px){
+  .v117-card .bigstate{font-size:24px !important;}
+  .v117-command{font-size:20px !important;letter-spacing:.10em !important;}
+}
+@media(max-width:430px){
+  .v117-card .bigstate{font-size:23px !important;}
+  .v117-command{font-size:19px !important;letter-spacing:.085em !important;}
+  .v117-card .copy{font-size:12px !important;}
+}
+
+
+/* MOLOCH v4 — LIVE SIREN STRIP
+   Warning-only early-fire layer. It never grants execution authority. */
+.moloch-strip{
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:12px;align-items:stretch;
+  border:1px solid rgba(255,159,67,.28);border-radius:18px;padding:12px;
+  background:linear-gradient(135deg,rgba(28,13,9,.94),rgba(15,10,18,.92));
+  box-shadow:0 14px 34px rgba(0,0,0,.30),0 0 24px rgba(255,159,67,.055);
+}
+.moloch-main{min-width:0}.moloch-kicker{font-size:9px;line-height:1.15;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:900}
+.moloch-state{font-size:clamp(22px,5.8vw,36px);line-height:1.02;font-weight:950;letter-spacing:.075em;text-transform:uppercase;margin-top:4px;color:var(--orange);overflow-wrap:anywhere}
+.moloch-action{font-size:12px;line-height:1.35;color:#f7dfc8;margin-top:6px;font-weight:750}
+.moloch-meta{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;justify-content:flex-end}.moloch-pill{border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:6px 8px;font-size:10px;line-height:1.1;letter-spacing:.07em;text-transform:uppercase;background:rgba(0,0,0,.24);color:var(--muted);font-weight:850;text-align:center}
+.moloch-strip.green{border-color:rgba(65,230,150,.35);background:linear-gradient(135deg,rgba(8,28,19,.94),rgba(12,12,20,.92))}.moloch-strip.green .moloch-state{color:var(--green)}
+.moloch-strip.yellow{border-color:rgba(255,209,102,.38);background:linear-gradient(135deg,rgba(33,24,7,.94),rgba(13,11,18,.92))}.moloch-strip.yellow .moloch-state{color:var(--gold)}
+.moloch-strip.orange{border-color:rgba(255,159,67,.40);background:linear-gradient(135deg,rgba(35,16,6,.94),rgba(16,10,17,.92))}.moloch-strip.orange .moloch-state{color:var(--orange)}
+.moloch-strip.red{border-color:rgba(255,77,94,.38);background:linear-gradient(135deg,rgba(35,8,12,.94),rgba(14,9,16,.92))}.moloch-strip.red .moloch-state{color:var(--red)}
+.moloch-strip.black{border-color:rgba(255,77,94,.55);background:linear-gradient(135deg,rgba(6,3,5,.98),rgba(28,6,9,.94))}.moloch-strip.black .moloch-state{color:var(--red);text-shadow:0 0 14px rgba(255,77,94,.22)}
+.moloch-strip.blue{border-color:rgba(125,211,252,.25);background:linear-gradient(135deg,rgba(8,14,22,.95),rgba(13,10,18,.92))}.moloch-strip.blue .moloch-state{color:var(--blue)}
+@media(max-width:680px){.moloch-strip{grid-template-columns:1fr}.moloch-meta{justify-content:flex-start}.moloch-action{font-size:12px}.moloch-pill{font-size:9px}}
+
+</style>
+
+
+<div class="card v111-card" id="v111FireControlCard">
+  <div class="lbl">Gehenna V11.1 · Live Fire Control</div>
+  <div class="bigstate" id="v111State">AWAITING FIRE CONTROL</div>
+  <div class="v111-command" id="v111Command">NO OPERATOR MODE</div>
+  <p class="copy" id="v111Why">V11.1 hardens the Veil of Fire into a clean operator readout: execution lock, probation lock, poison lock, cooldown discipline, and next action. It does not create new execution authority.</p>
+  <div>
+    <span class="v111-pill" id="v111ModePill">MODE: —</span>
+    <span class="v111-pill" id="v111PermissionPill">PERMISSION: —</span>
+    <span class="v111-pill" id="v111LockPill">LOCK: —</span>
+    <span class="v111-pill" id="v111NextPill">NEXT: —</span>
+  </div>
+  <div class="v111-meter"><div class="v111-fill" id="v111Fill"></div></div>
+  <div class="v111-grid">
+    <div class="kv"><div class="lbl">Execution Lock</div><div class="val" id="v111ExecutionLock">—</div><div class="small">Gehenna authority only</div></div>
+    <div class="kv"><div class="lbl">Probation Lock</div><div class="val gold" id="v111ProbationLock">—</div><div class="small">Tartarus watch strength</div></div>
+    <div class="kv"><div class="lbl">Poison Lock</div><div class="val red" id="v111PoisonLock">—</div><div class="small">Hydra / shadow danger</div></div>
+    <div class="kv"><div class="lbl">Operator Action</div><div class="val" id="v111OperatorAction">—</div><div class="small">plain command</div></div>
+  </div>
+  <div class="v111-grid2">
+    <div><div class="lbl">Fire-Control Decomposition</div><div id="v111Rows"></div></div>
+    <div><div class="lbl">Discipline Reminder</div><div id="v111DisciplineRows"></div></div>
+  </div>
+  <p class="v11-note">V11.1 law: forbidden fire may be displayed, but only Gehenna can execute; Tartarus remains probation unless future evidence earns promotion.</p>
+</div>
+<div class="card v113-card" id="v113Card">
+  <div class="lbl">Gehenna V11.3 · Resolved Live Dual-Layer Control</div>
+  <div class="bigstate" id="v113State">RESOLUTION ENGINE AWAKE</div>
+  <div class="v113-command" id="v113Command">STAND DOWN</div>
+  <p class="copy" id="v113Why">V11.3 converts V11.2 resolved evidence into a live operator hierarchy: Gehenna priority, one active trade lock, Tartarus 60m cooldown, max 2 Tartarus fires/day, and conflict reasons.</p>
+  <div>
+    <span class="v113-pill" id="v113ExecutionPill">EXECUTION LOCK: —</span>
+    <span class="v113-pill" id="v113ProbationPill">TARTARUS DAILY FIRE: —</span>
+    <span class="v113-pill" id="v113CooldownPill">TARTARUS COOLDOWN: —</span>
+    <span class="v113-pill" id="v113ConflictPill">CONFLICT: —</span>
+  </div>
+  <div class="v113-grid">
+    <div class="kv"><div class="lbl">Active Trade Lock</div><div class="val" id="v113ActiveLock">—</div><div class="small" id="v113LockDetail">source / expiry</div></div>
+    <div class="kv"><div class="lbl">Gehenna Priority</div><div class="val green" id="v113GehennaPriority">—</div><div class="small">primary law</div></div>
+    <div class="kv"><div class="lbl">Tartarus Permission</div><div class="val gold" id="v113TartarusPermission">—</div><div class="small">probation only</div></div>
+    <div class="kv"><div class="lbl">Final Operator Action</div><div class="val" id="v113OperatorAction">—</div><div class="small">plain instruction</div></div>
+  </div>
+  <div class="v113-action">
+    <div class="lbl">Resolved Command Decomposition</div>
+    <div id="v113Rows"></div>
+    <button class="v113-btn" onclick="v113ResetLocks()">RESET V11.3 LOCKS</button>
+  </div>
+  <p class="v11-note">V11.3 law: no more naive fire. Gehenna executes first; Tartarus may only enter probation when battlefield, cooldown, and daily cap are clear.</p>
+</div>
+
+<div class="card v117-card" id="v117Card">
+  <div class="lbl">Gehenna V11.7.2 · Live Reflow Control · Deep Diagnostics</div>
+  <div class="bigstate" id="v117State">REFLOW ENGINE AWAKE</div>
+  <div class="v117-command" id="v117Command">STAND DOWN</div>
+  <p class="copy" id="v117Why">V11.7 promotes the V11.6 reflow champion into live control: Gehenna priority, filtered Tartarus reflow, Fisher+Schism pass, Deadcat poison block, 90m Tartarus cooldown, max 2 Tartarus fires per KL day.</p>
+  <div>
+    <span class="v117-pill" id="v117ExecutionPill">EXECUTION LOCK: —</span>
+    <span class="v117-pill" id="v117FilterPill">ANTILAW FILTER: —</span>
+    <span class="v117-pill" id="v117DeadcatPill">DEADCAT POISON: —</span>
+    <span class="v117-pill" id="v117CooldownPill">REFLOW COOLDOWN: —</span>
+    <span class="v117-pill" id="v117DailyPill">TARTARUS FIRE: —</span>
+    <span class="v117-pill" id="v117ConflictPill">CONFLICT: —</span>
+  </div>
+  <div class="v117-grid">
+    <div class="kv"><div class="lbl">Reflow Lock</div><div class="val" id="v117ActiveLock">—</div><div class="small" id="v117LockDetail">source / expiry</div></div>
+    <div class="kv"><div class="lbl">Fisher + Schism</div><div class="val blue" id="v117FisherSchism">—</div><div class="small" id="v117AntiDetail">shock / contradiction</div></div>
+    <div class="kv"><div class="lbl">Tartarus Reflow</div><div class="val gold" id="v117TartarusReflow">—</div><div class="small">filtered probation only</div></div>
+    <div class="kv"><div class="lbl">Final Operator Action</div><div class="val" id="v117OperatorAction">—</div><div class="small">plain instruction</div></div>
+  </div>
+  <div class="v117-action">
+    <div class="lbl">Resolved Reflow Diagnostics</div>
+    <div id="v117Rows"></div>
+    <button class="v117-btn" onclick="v117ResetLocks()">RESET V11.7 LOCKS</button>
+  </div>
+  <p class="v11-note">V11.7 law: poisoned Tartarus fire is deleted before it can occupy the battlefield; only filtered reflow fire may become probation.</p>
+</div>
+
+
+
+<script>
+/* V11.1 MAINSTREAM: live-feed script preserved; fire-control hardening added. */
+/* V11 MAINSTREAM: live-feed script preserved; V11 dual-layer council added. Previous V10.6.3/V5 layers retained. */
+/* V10.6.2 MAINSTREAM REBASE: live-feed script preserved from working V10; only abstain-decomposition layer added. */
+const V10_CONFIG={"engine":"Gehenna Edge V10 \u2014 Fusion Council","source_months":37,"layers":["V7 execution discipline","V8 human winning intuition","V9 shadow inversion","Jupiter council judge","V9.5 Simpson Trap Integrity"],"v7_summary":{"trades":2672.0,"calendar_days_span":940.0,"active_days":661.0,"avg_trades_per_calendar_day":2.842553191489362,"avg_trades_per_active_day":4.042360060514373,"median_trades_per_active_day":3.0,"mean_result_ticks":45.81998502994012,"median_result_ticks":300.0,"win_rate_positive":0.6362275449101796,"tp_first_rate":0.5827095808383234,"sl_first_rate":0.2825598802395209,"no_touch_rate":0.1309880239520958,"total_ticks":122431.0,"positive_months":24.0,"months_present":31.0},"trap_hours":[5],"strong_hours":[10,11,14,15,18],"v8_groups":{"WIN_ALL":{"n":112,"pos60_median":0.4974226804123691,"ret15_median":7.5,"range60_median":573.0,"net_mean":227.17931307859857},"LOSS_ALL":{"n":74,"pos60_median":0.510821826358884,"ret15_median":-39.0,"range60_median":533.5,"net_mean":-338.8296937052756},"WIN_SHORT":{"n":58,"pos60_median":0.8064066930100695,"ret15_median":96.5,"range60_median":602.5,"net_mean":139.15592879633678},"LOSS_SHORT":{"n":37,"pos60_median":0.7369694981635275,"ret15_median":85.0,"range60_median":546.0,"net_mean":-141.37879552299253},"WIN_LONG":{"n":54,"pos60_median":0.2403931203931217,"ret15_median":-110.0,"range60_median":562.0,"net_mean":321.7229480484353},"LOSS_LONG":{"n":37,"pos60_median":0.3276349031547586,"ret15_median":-101.0,"range60_median":507.5,"net_mean":-536.2805918875587}},"v9_shadow_doctrine":[{"v9_correction":"BLOCK_NO_EDGE","losing_trades":28,"net_loss_total":-6281.637840139922,"long_count":17,"short_count":11,"median_shadow_risk":50.0,"median_jupiter_short_score":48.5,"median_jupiter_long_score":53.5,"most_common_jupiter_command":"JUPITER_WATCH"},{"v9_correction":"DELAY_SHORT_OR_REQUIRE_V7","losing_trades":24,"net_loss_total":-1542.6283148686025,"long_count":0,"short_count":24,"median_shadow_risk":85.0,"median_jupiter_short_score":50.0,"median_jupiter_long_score":68.5,"most_common_jupiter_command":"SHADOW_ABSTAIN"},{"v9_correction":"BLOCK_LONG_OR_WATCH_SHORT","losing_trades":20,"net_loss_total":-16881.851000250874,"long_count":20,"short_count":0,"median_shadow_risk":75.0,"median_jupiter_short_score":55.0,"median_jupiter_long_score":46.0,"most_common_jupiter_command":"SHADOW_ABSTAIN"},{"v9_correction":"BLOCK_ZENO_LANDAUER","losing_trades":2,"net_loss_total":-367.2801789309982,"long_count":0,"short_count":2,"median_shadow_risk":80.0,"median_jupiter_short_score":44.0,"median_jupiter_long_score":45.0,"most_common_jupiter_command":"JUPITER_WATCH"}],"simpson":{"hidden_tests":196,"jupiter_reject_traps":11,"strong_traps":4,"weak_traps":34},"command_stack":[{"v10_command":"COUNCIL_ABSTAIN","condition":"Any V7 hard abstain, high abstain score, Landauer/Zeno/Mutation, or V9 shadow block","operator_action":"Do not trade. Let the state decay."},{"v10_command":"SIMPSON_REJECT","condition":"Rule looks globally acceptable but current hidden subgroup is in known trap pocket","operator_action":"Do not execute even if V7/V8 desire is present."},{"v10_command":"SHADOW_BLOCK","condition":"V8 desire conflicts with V9 losing-self signature","operator_action":"Block human impulse; wait for V7 reset or opposite confirmation."},{"v10_command":"FUSION_EXECUTE_SHORT","condition":"V7 Tier-1 short + V8 short pulse + Jupiter shadow silent + Simpson acceptable","operator_action":"Primary fusion execution candidate."},{"v10_command":"FUSION_EXECUTE_LONG","condition":"V7 Tier-1 long + V8 long pulse + Jupiter shadow silent + Simpson acceptable","operator_action":"Rare/secondary; long side remains more fragile."},{"v10_command":"MACHINE_EXECUTE","condition":"V7 Tier-1 executes but human pulse is neutral; Simpson acceptable","operator_action":"Allow machine-only execution with standard discipline."},{"v10_command":"HUMAN_WATCH","condition":"V8 human pulse present but V7 does not execute","operator_action":"Watch only; no manual front-running."},{"v10_command":"JUPITER_DELAY","condition":"Human and machine disagree, or shadow timing risk is elevated but not full block","operator_action":"Delay until next valid candle state."},{"v10_command":"NO_EDGE","condition":"No council member has a valid command","operator_action":"No trade."}],"law":"An execution is not crowned until machine, human, shadow, Simpson and Jupiter resolve contradiction."};
+const GEHENNA={"engine":"Gehenna Edge V6.5 \u2014 Live Feed Dashboard Engine","created_utc":"2026-06-09T10:05:00Z","source":"V6 production package + feed skeleton extracted from uploaded HADES example only","instrument":"1000PEPEUSDT perpetual futures","tick":1e-07,"source_months":37,"total_minutes":1616130,"latest_known_state":{"source_month":"2026-05","sample_role":"adaptive_walk_forward_validation","timestamp_kl":"2026-06-01 07:59","kl_hour":7,"minute_of_day_kl":479,"tick_range":33,"ret_tick":12,"target_cluster":"CORE_900_1100","adaptive_ignition_score":29.628,"adaptive_long_permission_score":0.0,"adaptive_short_permission_score":0.0,"adaptive_abstain_score":55.483,"adaptive_direction_diff_score":0.0,"adaptive_confidence_tier":"NONE","adaptive_final_signal":"ADAPTIVE_LANDAUER_ABSTAIN","adaptive_final_direction":0,"unruh_heat":0,"blackhole_memory":0,"phase_bias":1,"loschmidt_reversal_tension":1,"landauer_erasure":1,"quantum_zeno_freeze":0,"zeno_risk_score":0.0,"landauer_risk_score":70.0,"mutation_risk_score":32.008,"absorber_state":"NEUTRAL_ABSORBER_FIELD","primary_regime_state":"ERASURE_REGIME","secondary_regime_state":"PHASEWARP_BIAS_ACTIVE","regime_compression":1,"regime_expansion":0,"regime_whipsaw":0,"regime_erasure":1,"regime_boundary":0,"regime_trend_impulse":0,"regime_mutation":0},"production_thresholds":{"tick_range":{"mean":167.7933798642436,"std":241.2879498772645,"q25":31.0,"q50":98.0,"q75":215.0,"q90":391.0,"q95":553.0,"q99":1060.0},"adaptive_ignition_score":{"mean":18.014367510604455,"std":20.390985241433132,"q25":0.0,"q50":13.2,"q75":27.864,"q90":45.604,"q95":58.659,"q99":97.389},"adaptive_long_permission_score":{"mean":6.704473290031813,"std":16.637242338573852,"q25":0.0,"q50":0.0,"q75":0.0,"q90":22.0,"q95":22.0,"q99":100.0},"adaptive_short_permission_score":{"mean":6.823245078502416,"std":16.81491923119087,"q25":0.0,"q50":0.0,"q75":0.0,"q90":22.0,"q95":22.0,"q99":100.0},"adaptive_abstain_score":{"mean":35.79486673368093,"std":23.813433207761285,"q25":20.681,"q50":28.805,"q75":49.252,"q90":69.817,"q95":88.358,"q99":100.0},"adaptive_direction_diff_score":{"mean":-0.1187718554848591,"std":24.329088370795503,"q25":0.0,"q50":0.0,"q75":0.0,"q90":22.0,"q95":22.0,"q99":96.76},"zeno_risk_score":{"mean":11.213819432842657,"std":25.141605634034057,"q25":0.0,"q50":0.0,"q75":0.0,"q90":70.0,"q95":70.0,"q99":90.0},"landauer_risk_score":{"mean":6.092746251848552,"std":19.806301980778898,"q25":0.0,"q50":0.0,"q75":0.0,"q90":0.0,"q95":70.0,"q99":90.0},"mutation_risk_score":{"mean":29.79796903281295,"std":28.38738938863741,"q25":10.878,"q50":22.008,"q75":38.033,"q90":81.695,"q95":100.0,"q99":100.0}},"rules":[{"v5_rule_id":"GE_V5_R01","v5_rank":1,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"MEDIUM","mean_result_ticks":31.540238,"tp_first_rate":0.57431,"sl_first_rate":0.360681,"tp_ticks":500,"sl_ticks":700,"horizon_minutes":60,"positive_month_rate":0.655172,"v5_operational_tier":"TIER_1_EXECUTION_CANDIDATE","v5_execution_role":"PRIMARY_SHORT_FIRST_TOUCH_HARVEST","production_action":"PRIMARY_EXECUTION_CANDIDATE"},{"v5_rule_id":"GE_V5_R02","v5_rank":2,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"NONE","mean_result_ticks":21.182399,"tp_first_rate":0.502877,"sl_first_rate":0.320264,"tp_ticks":500,"sl_ticks":700,"horizon_minutes":60,"positive_month_rate":0.724138,"v5_operational_tier":"TIER_1_EXECUTION_CANDIDATE","v5_execution_role":"PRIMARY_SHORT_FIRST_TOUCH_HARVEST","production_action":"PRIMARY_EXECUTION_CANDIDATE"},{"v5_rule_id":"GE_V5_R03","v5_rank":3,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"EXTREME","mean_result_ticks":6.118894,"tp_first_rate":0.638656,"sl_first_rate":0.24743,"tp_ticks":300,"sl_ticks":700,"horizon_minutes":30,"positive_month_rate":0.612903,"v5_operational_tier":"TIER_1_EXECUTION_CANDIDATE","v5_execution_role":"FAST_SCALP_OR_FIRE_CHECK","production_action":"PRIMARY_EXECUTION_CANDIDATE"},{"v5_rule_id":"GE_V5_R04","v5_rank":4,"adaptive_final_signal":"ADAPTIVE_LONG_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"MEDIUM","mean_result_ticks":2.634076,"tp_first_rate":0.50509,"sl_first_rate":0.338744,"tp_ticks":500,"sl_ticks":700,"horizon_minutes":30,"positive_month_rate":0.62069,"v5_operational_tier":"TIER_1_EXECUTION_CANDIDATE","v5_execution_role":"SECONDARY_LONG_FIRST_TOUCH_HARVEST","production_action":"PRIMARY_EXECUTION_CANDIDATE"},{"v5_rule_id":"GE_V5_R05","v5_rank":5,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"NONE","mean_result_ticks":0.786704,"tp_first_rate":0.634562,"sl_first_rate":0.254421,"tp_ticks":300,"sl_ticks":700,"horizon_minutes":60,"positive_month_rate":0.62069,"v5_operational_tier":"TIER_1_EXECUTION_CANDIDATE","v5_execution_role":"FAST_SCALP_OR_FIRE_CHECK","production_action":"PRIMARY_EXECUTION_CANDIDATE"},{"v5_rule_id":"GE_V5_R06","v5_rank":6,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"NONE","mean_result_ticks":3.388451,"tp_first_rate":0.580439,"sl_first_rate":0.333262,"tp_ticks":300,"sl_ticks":500,"horizon_minutes":60,"positive_month_rate":0.689655,"v5_operational_tier":"TIER_1_EXECUTION_CANDIDATE","v5_execution_role":"FAST_SCALP_OR_FIRE_CHECK","production_action":"PRIMARY_EXECUTION_CANDIDATE"},{"v5_rule_id":"GE_V5_R07","v5_rank":7,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"MEDIUM","mean_result_ticks":22.761183,"tp_first_rate":0.517454,"sl_first_rate":0.327759,"tp_ticks":500,"sl_ticks":700,"horizon_minutes":30,"positive_month_rate":0.551724,"v5_operational_tier":"TIER_2_SELECTIVE_CANDIDATE","v5_execution_role":"PRIMARY_SHORT_FIRST_TOUCH_HARVEST","production_action":"SELECTIVE_OR_WATCH"},{"v5_rule_id":"GE_V5_R08","v5_rank":8,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"EXTREME","mean_result_ticks":5.847621,"tp_first_rate":0.589806,"sl_first_rate":0.210554,"tp_ticks":300,"sl_ticks":700,"horizon_minutes":15,"positive_month_rate":0.548387,"v5_operational_tier":"TIER_2_SELECTIVE_CANDIDATE","v5_execution_role":"FAST_SCALP_OR_FIRE_CHECK","production_action":"SELECTIVE_OR_WATCH"},{"v5_rule_id":"GE_V5_R09","v5_rank":9,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_900_1100","adaptive_confidence_tier":"MEDIUM","mean_result_ticks":8.257919,"tp_first_rate":0.579814,"sl_first_rate":0.212167,"tp_ticks":300,"sl_ticks":700,"horizon_minutes":60,"positive_month_rate":0.571429,"v5_operational_tier":"TIER_2_SELECTIVE_CANDIDATE","v5_execution_role":"FAST_SCALP_OR_FIRE_CHECK","production_action":"SELECTIVE_OR_WATCH"},{"v5_rule_id":"GE_V5_R10","v5_rank":10,"adaptive_final_signal":"ADAPTIVE_LONG_IGNITION","target_cluster":"CORE_900_1100","adaptive_confidence_tier":"EXTREME","mean_result_ticks":0.832614,"tp_first_rate":0.533841,"sl_first_rate":0.20293,"tp_ticks":300,"sl_ticks":700,"horizon_minutes":60,"positive_month_rate":0.612903,"v5_operational_tier":"TIER_2_SELECTIVE_CANDIDATE","v5_execution_role":"FAST_SCALP_OR_FIRE_CHECK","production_action":"SELECTIVE_OR_WATCH"},{"v5_rule_id":"GE_V5_R11","v5_rank":11,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_900_1100","adaptive_confidence_tier":"MEDIUM","mean_result_ticks":8.367396,"tp_first_rate":0.533183,"sl_first_rate":0.286325,"tp_ticks":300,"sl_ticks":500,"horizon_minutes":60,"positive_month_rate":0.571429,"v5_operational_tier":"TIER_2_SELECTIVE_CANDIDATE","v5_execution_role":"FAST_SCALP_OR_FIRE_CHECK","production_action":"SELECTIVE_OR_WATCH"},{"v5_rule_id":"GE_V5_R12","v5_rank":12,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"EXTREME","mean_result_ticks":2.823355,"tp_first_rate":0.57815,"sl_first_rate":0.331779,"tp_ticks":300,"sl_ticks":500,"horizon_minutes":30,"positive_month_rate":0.548387,"v5_operational_tier":"TIER_2_SELECTIVE_CANDIDATE","v5_execution_role":"FAST_SCALP_OR_FIRE_CHECK","production_action":"SELECTIVE_OR_WATCH"},{"v5_rule_id":"GE_V5_R13","v5_rank":13,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"EXTREME","mean_result_ticks":6.141253,"tp_first_rate":0.49698,"sl_first_rate":0.33072,"tp_ticks":500,"sl_ticks":700,"horizon_minutes":30,"positive_month_rate":0.548387,"v5_operational_tier":"TIER_2_SELECTIVE_CANDIDATE","v5_execution_role":"PRIMARY_SHORT_FIRST_TOUCH_HARVEST","production_action":"SELECTIVE_OR_WATCH"},{"v5_rule_id":"GE_V5_R14","v5_rank":14,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"LOW","mean_result_ticks":1.185795,"tp_first_rate":0.542263,"sl_first_rate":0.309614,"tp_ticks":300,"sl_ticks":500,"horizon_minutes":30,"positive_month_rate":0.551724,"v5_operational_tier":"TIER_2_SELECTIVE_CANDIDATE","v5_execution_role":"FAST_SCALP_OR_FIRE_CHECK","production_action":"SELECTIVE_OR_WATCH"},{"v5_rule_id":"GE_V5_R15","v5_rank":15,"adaptive_final_signal":"ADAPTIVE_SHORT_IGNITION","target_cluster":"CORE_300_500","adaptive_confidence_tier":"MEDIUM","mean_result_ticks":20.925794,"tp_first_rate":0.499164,"sl_first_rate":0.459135,"tp_ticks":500,"sl_ticks":500,"horizon_minutes":60,"positive_month_rate":0.551724,"v5_operational_tier":"TIER_2_SELECTIVE_CANDIDATE","v5_execution_role":"CONDITIONAL_BRACKET_TEST","production_action":"SELECTIVE_OR_WATCH"}],"hour_gate_map":{"GE_V5_R01":{"0":"ALLOW_EXECUTION_GATE","1":"ALLOW_EXECUTION_GATE","2":"CAUTION_SELECTIVE_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"ALLOW_EXECUTION_GATE","5":"CAUTION_SELECTIVE_GATE","6":"BLOCK_OR_ABSTAIN_GATE","7":"BLOCK_OR_ABSTAIN_GATE","8":"BLOCK_OR_ABSTAIN_GATE","9":"ALLOW_EXECUTION_GATE","10":"BLOCK_OR_ABSTAIN_GATE","11":"ALLOW_EXECUTION_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"BLOCK_OR_ABSTAIN_GATE","14":"ALLOW_EXECUTION_GATE","15":"ALLOW_EXECUTION_GATE","16":"CAUTION_SELECTIVE_GATE","17":"BLOCK_OR_ABSTAIN_GATE","18":"ALLOW_EXECUTION_GATE","19":"ALLOW_EXECUTION_GATE","20":"BLOCK_OR_ABSTAIN_GATE","21":"CAUTION_SELECTIVE_GATE","22":"BLOCK_OR_ABSTAIN_GATE","23":"BLOCK_OR_ABSTAIN_GATE"},"GE_V5_R02":{"0":"CAUTION_SELECTIVE_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"BLOCK_OR_ABSTAIN_GATE","3":"ALLOW_EXECUTION_GATE","4":"CAUTION_SELECTIVE_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"BLOCK_OR_ABSTAIN_GATE","7":"CAUTION_SELECTIVE_GATE","8":"ALLOW_EXECUTION_GATE","9":"ALLOW_EXECUTION_GATE","10":"ALLOW_EXECUTION_GATE","11":"BLOCK_OR_ABSTAIN_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"CAUTION_SELECTIVE_GATE","14":"CAUTION_SELECTIVE_GATE","15":"BLOCK_OR_ABSTAIN_GATE","16":"BLOCK_OR_ABSTAIN_GATE","17":"CAUTION_SELECTIVE_GATE","18":"ALLOW_EXECUTION_GATE","19":"BLOCK_OR_ABSTAIN_GATE","20":"ALLOW_EXECUTION_GATE","21":"CAUTION_SELECTIVE_GATE","22":"BLOCK_OR_ABSTAIN_GATE","23":"BLOCK_OR_ABSTAIN_GATE"},"GE_V5_R03":{"0":"ALLOW_EXECUTION_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"BLOCK_OR_ABSTAIN_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"BLOCK_OR_ABSTAIN_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"ALLOW_EXECUTION_GATE","7":"ALLOW_EXECUTION_GATE","8":"ALLOW_EXECUTION_GATE","9":"BLOCK_OR_ABSTAIN_GATE","10":"BLOCK_OR_ABSTAIN_GATE","11":"ALLOW_EXECUTION_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"BLOCK_OR_ABSTAIN_GATE","14":"BLOCK_OR_ABSTAIN_GATE","15":"ALLOW_EXECUTION_GATE","16":"ALLOW_EXECUTION_GATE","17":"BLOCK_OR_ABSTAIN_GATE","18":"BLOCK_OR_ABSTAIN_GATE","19":"CAUTION_SELECTIVE_GATE","20":"ALLOW_EXECUTION_GATE","21":"ALLOW_EXECUTION_GATE","22":"CAUTION_SELECTIVE_GATE","23":"BLOCK_OR_ABSTAIN_GATE"},"GE_V5_R04":{"0":"BLOCK_OR_ABSTAIN_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"BLOCK_OR_ABSTAIN_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"BLOCK_OR_ABSTAIN_GATE","5":"ALLOW_EXECUTION_GATE","6":"CAUTION_SELECTIVE_GATE","7":"ALLOW_EXECUTION_GATE","8":"CAUTION_SELECTIVE_GATE","9":"ALLOW_EXECUTION_GATE","10":"ALLOW_EXECUTION_GATE","11":"BLOCK_OR_ABSTAIN_GATE","12":"ALLOW_EXECUTION_GATE","13":"CAUTION_SELECTIVE_GATE","14":"BLOCK_OR_ABSTAIN_GATE","15":"ALLOW_EXECUTION_GATE","16":"BLOCK_OR_ABSTAIN_GATE","17":"CAUTION_SELECTIVE_GATE","18":"ALLOW_EXECUTION_GATE","19":"BLOCK_OR_ABSTAIN_GATE","20":"ALLOW_EXECUTION_GATE","21":"BLOCK_OR_ABSTAIN_GATE","22":"BLOCK_OR_ABSTAIN_GATE","23":"ALLOW_EXECUTION_GATE"},"GE_V5_R05":{"0":"BLOCK_OR_ABSTAIN_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"BLOCK_OR_ABSTAIN_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"CAUTION_SELECTIVE_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"BLOCK_OR_ABSTAIN_GATE","7":"CAUTION_SELECTIVE_GATE","8":"CAUTION_SELECTIVE_GATE","9":"ALLOW_EXECUTION_GATE","10":"ALLOW_EXECUTION_GATE","11":"ALLOW_EXECUTION_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"CAUTION_SELECTIVE_GATE","14":"ALLOW_EXECUTION_GATE","15":"BLOCK_OR_ABSTAIN_GATE","16":"BLOCK_OR_ABSTAIN_GATE","17":"CAUTION_SELECTIVE_GATE","18":"CAUTION_SELECTIVE_GATE","19":"BLOCK_OR_ABSTAIN_GATE","20":"ALLOW_EXECUTION_GATE","21":"ALLOW_EXECUTION_GATE","22":"BLOCK_OR_ABSTAIN_GATE","23":"BLOCK_OR_ABSTAIN_GATE"},"GE_V5_R06":{"0":"BLOCK_OR_ABSTAIN_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"CAUTION_SELECTIVE_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"CAUTION_SELECTIVE_GATE","5":"ALLOW_EXECUTION_GATE","6":"BLOCK_OR_ABSTAIN_GATE","7":"CAUTION_SELECTIVE_GATE","8":"CAUTION_SELECTIVE_GATE","9":"ALLOW_EXECUTION_GATE","10":"BLOCK_OR_ABSTAIN_GATE","11":"BLOCK_OR_ABSTAIN_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"CAUTION_SELECTIVE_GATE","14":"BLOCK_OR_ABSTAIN_GATE","15":"BLOCK_OR_ABSTAIN_GATE","16":"BLOCK_OR_ABSTAIN_GATE","17":"CAUTION_SELECTIVE_GATE","18":"CAUTION_SELECTIVE_GATE","19":"BLOCK_OR_ABSTAIN_GATE","20":"ALLOW_EXECUTION_GATE","21":"ALLOW_EXECUTION_GATE","22":"BLOCK_OR_ABSTAIN_GATE","23":"BLOCK_OR_ABSTAIN_GATE"},"GE_V5_R07":{"0":"ALLOW_EXECUTION_GATE","1":"CAUTION_SELECTIVE_GATE","2":"CAUTION_SELECTIVE_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"BLOCK_OR_ABSTAIN_GATE","5":"ALLOW_EXECUTION_GATE","6":"BLOCK_OR_ABSTAIN_GATE","7":"BLOCK_OR_ABSTAIN_GATE","8":"BLOCK_OR_ABSTAIN_GATE","9":"ALLOW_EXECUTION_GATE","10":"BLOCK_OR_ABSTAIN_GATE","11":"ALLOW_EXECUTION_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"ALLOW_EXECUTION_GATE","14":"ALLOW_EXECUTION_GATE","15":"ALLOW_EXECUTION_GATE","16":"CAUTION_SELECTIVE_GATE","17":"BLOCK_OR_ABSTAIN_GATE","18":"CAUTION_SELECTIVE_GATE","19":"ALLOW_EXECUTION_GATE","20":"BLOCK_OR_ABSTAIN_GATE","21":"CAUTION_SELECTIVE_GATE","22":"BLOCK_OR_ABSTAIN_GATE","23":"CAUTION_SELECTIVE_GATE"},"GE_V5_R08":{"0":"ALLOW_EXECUTION_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"BLOCK_OR_ABSTAIN_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"BLOCK_OR_ABSTAIN_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"CAUTION_SELECTIVE_GATE","7":"CAUTION_SELECTIVE_GATE","8":"ALLOW_EXECUTION_GATE","9":"BLOCK_OR_ABSTAIN_GATE","10":"ALLOW_EXECUTION_GATE","11":"ALLOW_EXECUTION_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"CAUTION_SELECTIVE_GATE","14":"ALLOW_EXECUTION_GATE","15":"ALLOW_EXECUTION_GATE","16":"ALLOW_EXECUTION_GATE","17":"CAUTION_SELECTIVE_GATE","18":"BLOCK_OR_ABSTAIN_GATE","19":"BLOCK_OR_ABSTAIN_GATE","20":"ALLOW_EXECUTION_GATE","21":"ALLOW_EXECUTION_GATE","22":"CAUTION_SELECTIVE_GATE","23":"BLOCK_OR_ABSTAIN_GATE"},"GE_V5_R09":{"0":"CAUTION_SELECTIVE_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"BLOCK_OR_ABSTAIN_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"BLOCK_OR_ABSTAIN_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"CAUTION_SELECTIVE_GATE","7":"BLOCK_OR_ABSTAIN_GATE","8":"ALLOW_EXECUTION_GATE","9":"BLOCK_OR_ABSTAIN_GATE","10":"BLOCK_OR_ABSTAIN_GATE","11":"ALLOW_EXECUTION_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"ALLOW_EXECUTION_GATE","14":"BLOCK_OR_ABSTAIN_GATE","15":"ALLOW_EXECUTION_GATE","16":"BLOCK_OR_ABSTAIN_GATE","17":"ALLOW_EXECUTION_GATE","18":"BLOCK_OR_ABSTAIN_GATE","19":"BLOCK_OR_ABSTAIN_GATE","20":"BLOCK_OR_ABSTAIN_GATE","21":"ALLOW_EXECUTION_GATE","22":"ALLOW_EXECUTION_GATE","23":"CAUTION_SELECTIVE_GATE"},"GE_V5_R10":{"0":"BLOCK_OR_ABSTAIN_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"BLOCK_OR_ABSTAIN_GATE","3":"CAUTION_SELECTIVE_GATE","4":"CAUTION_SELECTIVE_GATE","5":"ALLOW_EXECUTION_GATE","6":"BLOCK_OR_ABSTAIN_GATE","7":"ALLOW_EXECUTION_GATE","8":"ALLOW_EXECUTION_GATE","9":"ALLOW_EXECUTION_GATE","10":"CAUTION_SELECTIVE_GATE","11":"BLOCK_OR_ABSTAIN_GATE","12":"ALLOW_EXECUTION_GATE","13":"BLOCK_OR_ABSTAIN_GATE","14":"BLOCK_OR_ABSTAIN_GATE","15":"ALLOW_EXECUTION_GATE","16":"BLOCK_OR_ABSTAIN_GATE","17":"BLOCK_OR_ABSTAIN_GATE","18":"CAUTION_SELECTIVE_GATE","19":"CAUTION_SELECTIVE_GATE","20":"BLOCK_OR_ABSTAIN_GATE","21":"BLOCK_OR_ABSTAIN_GATE","22":"ALLOW_EXECUTION_GATE","23":"ALLOW_EXECUTION_GATE"},"GE_V5_R11":{"0":"CAUTION_SELECTIVE_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"BLOCK_OR_ABSTAIN_GATE","3":"CAUTION_SELECTIVE_GATE","4":"BLOCK_OR_ABSTAIN_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"CAUTION_SELECTIVE_GATE","7":"BLOCK_OR_ABSTAIN_GATE","8":"CAUTION_SELECTIVE_GATE","9":"BLOCK_OR_ABSTAIN_GATE","10":"BLOCK_OR_ABSTAIN_GATE","11":"ALLOW_EXECUTION_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"ALLOW_EXECUTION_GATE","14":"ALLOW_EXECUTION_GATE","15":"ALLOW_EXECUTION_GATE","16":"BLOCK_OR_ABSTAIN_GATE","17":"ALLOW_EXECUTION_GATE","18":"BLOCK_OR_ABSTAIN_GATE","19":"CAUTION_SELECTIVE_GATE","20":"BLOCK_OR_ABSTAIN_GATE","21":"ALLOW_EXECUTION_GATE","22":"ALLOW_EXECUTION_GATE","23":"ALLOW_EXECUTION_GATE"},"GE_V5_R12":{"0":"ALLOW_EXECUTION_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"BLOCK_OR_ABSTAIN_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"BLOCK_OR_ABSTAIN_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"CAUTION_SELECTIVE_GATE","7":"ALLOW_EXECUTION_GATE","8":"ALLOW_EXECUTION_GATE","9":"BLOCK_OR_ABSTAIN_GATE","10":"ALLOW_EXECUTION_GATE","11":"ALLOW_EXECUTION_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"ALLOW_EXECUTION_GATE","14":"BLOCK_OR_ABSTAIN_GATE","15":"CAUTION_SELECTIVE_GATE","16":"ALLOW_EXECUTION_GATE","17":"BLOCK_OR_ABSTAIN_GATE","18":"ALLOW_EXECUTION_GATE","19":"BLOCK_OR_ABSTAIN_GATE","20":"ALLOW_EXECUTION_GATE","21":"ALLOW_EXECUTION_GATE","22":"CAUTION_SELECTIVE_GATE","23":"BLOCK_OR_ABSTAIN_GATE"},"GE_V5_R13":{"0":"ALLOW_EXECUTION_GATE","1":"BLOCK_OR_ABSTAIN_GATE","2":"CAUTION_SELECTIVE_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"BLOCK_OR_ABSTAIN_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"CAUTION_SELECTIVE_GATE","7":"ALLOW_EXECUTION_GATE","8":"ALLOW_EXECUTION_GATE","9":"BLOCK_OR_ABSTAIN_GATE","10":"ALLOW_EXECUTION_GATE","11":"CAUTION_SELECTIVE_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"BLOCK_OR_ABSTAIN_GATE","14":"ALLOW_EXECUTION_GATE","15":"CAUTION_SELECTIVE_GATE","16":"BLOCK_OR_ABSTAIN_GATE","17":"BLOCK_OR_ABSTAIN_GATE","18":"CAUTION_SELECTIVE_GATE","19":"BLOCK_OR_ABSTAIN_GATE","20":"ALLOW_EXECUTION_GATE","21":"CAUTION_SELECTIVE_GATE","22":"CAUTION_SELECTIVE_GATE","23":"BLOCK_OR_ABSTAIN_GATE"},"GE_V5_R14":{"0":"BLOCK_OR_ABSTAIN_GATE","1":"CAUTION_SELECTIVE_GATE","2":"CAUTION_SELECTIVE_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"ALLOW_EXECUTION_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"BLOCK_OR_ABSTAIN_GATE","7":"ALLOW_EXECUTION_GATE","8":"BLOCK_OR_ABSTAIN_GATE","9":"ALLOW_EXECUTION_GATE","10":"BLOCK_OR_ABSTAIN_GATE","11":"BLOCK_OR_ABSTAIN_GATE","12":"CAUTION_SELECTIVE_GATE","13":"ALLOW_EXECUTION_GATE","14":"ALLOW_EXECUTION_GATE","15":"ALLOW_EXECUTION_GATE","16":"BLOCK_OR_ABSTAIN_GATE","17":"BLOCK_OR_ABSTAIN_GATE","18":"BLOCK_OR_ABSTAIN_GATE","19":"CAUTION_SELECTIVE_GATE","20":"ALLOW_EXECUTION_GATE","21":"ALLOW_EXECUTION_GATE","22":"BLOCK_OR_ABSTAIN_GATE","23":"BLOCK_OR_ABSTAIN_GATE"},"GE_V5_R15":{"0":"CAUTION_SELECTIVE_GATE","1":"ALLOW_EXECUTION_GATE","2":"ALLOW_EXECUTION_GATE","3":"BLOCK_OR_ABSTAIN_GATE","4":"BLOCK_OR_ABSTAIN_GATE","5":"BLOCK_OR_ABSTAIN_GATE","6":"BLOCK_OR_ABSTAIN_GATE","7":"BLOCK_OR_ABSTAIN_GATE","8":"BLOCK_OR_ABSTAIN_GATE","9":"ALLOW_EXECUTION_GATE","10":"BLOCK_OR_ABSTAIN_GATE","11":"CAUTION_SELECTIVE_GATE","12":"BLOCK_OR_ABSTAIN_GATE","13":"CAUTION_SELECTIVE_GATE","14":"BLOCK_OR_ABSTAIN_GATE","15":"ALLOW_EXECUTION_GATE","16":"CAUTION_SELECTIVE_GATE","17":"BLOCK_OR_ABSTAIN_GATE","18":"CAUTION_SELECTIVE_GATE","19":"BLOCK_OR_ABSTAIN_GATE","20":"BLOCK_OR_ABSTAIN_GATE","21":"BLOCK_OR_ABSTAIN_GATE","22":"BLOCK_OR_ABSTAIN_GATE","23":"BLOCK_OR_ABSTAIN_GATE"}},"kill_switches":[{"kill_switch_id":"KS_SIGNAL_ADAPTIVE_ZENO_ABSTAIN","condition_type":"ADAPTIVE_SIGNAL_CLASS","condition":"ADAPTIVE_ZENO_ABSTAIN","action":"BLOCK_TRADE_OR_WATCH_ONLY","supporting_events":52687,"weighted_15m_cluster_hit_rate":0.484579,"reason":"Signal class explicitly says ignition may exist but direction is not executable."},{"kill_switch_id":"KS_SIGNAL_ADAPTIVE_LANDAUER_ABSTAIN","condition_type":"ADAPTIVE_SIGNAL_CLASS","condition":"ADAPTIVE_LANDAUER_ABSTAIN","action":"BLOCK_TRADE_OR_WATCH_ONLY","supporting_events":29339,"weighted_15m_cluster_hit_rate":0.292171,"reason":"Signal class explicitly says ignition may exist but direction is not executable."},{"kill_switch_id":"KS_SIGNAL_ADAPTIVE_MUTATION_ABSTAIN","condition_type":"ADAPTIVE_SIGNAL_CLASS","condition":"ADAPTIVE_MUTATION_ABSTAIN","action":"BLOCK_TRADE_OR_WATCH_ONLY","supporting_events":13182,"weighted_15m_cluster_hit_rate":0.60264,"reason":"Signal class explicitly says ignition may exist but direction is not executable."},{"kill_switch_id":"KS_SIGNAL_ADAPTIVE_VOLATILITY_ONLY_NO_DIRECTION","condition_type":"ADAPTIVE_SIGNAL_CLASS","condition":"ADAPTIVE_VOLATILITY_ONLY_NO_DIRECTION","action":"BLOCK_TRADE_OR_WATCH_ONLY","supporting_events":57794,"weighted_15m_cluster_hit_rate":0.323753,"reason":"Signal class explicitly says ignition may exist but direction is not executable."},{"kill_switch_id":"KS_MICRO_LANDAUER_ERASURE_ON","condition_type":"MICRO_STATE","condition":"landauer_erasure=1","action":"BLOCK_UNLESS_RULE_GATE_ALLOW_AND_SIZE_DOWN","supporting_events":5137,"weighted_15m_cluster_hit_rate":NaN,"reason":"LANDAUER_ERASURE_ON historically increases erased/whipsaw path risk; use only if specific rule/hour/regime gate remains ALLOW."},{"kill_switch_id":"KS_PRIMARY_REGIME_ERASURE_REGIME","condition_type":"PRIMARY_REGIME","condition":"ERASURE_REGIME","action":"BLOCK_FOR_MATCHING_RULE_CONTEXT","supporting_events":843,"weighted_15m_cluster_hit_rate":NaN,"reason":"Selected-rule bracket result was weak: mean -0.900356, gap 0.154211, positive_month_rate 0.583333."},{"kill_switch_id":"KS_PRIMARY_REGIME_EXPANSION_REGIME","condition_type":"PRIMARY_REGIME","condition":"EXPANSION_REGIME","action":"BLOCK_FOR_MATCHING_RULE_CONTEXT","supporting_events":2262,"weighted_15m_cluster_hit_rate":NaN,"reason":"Selected-rule bracket result was weak: mean -23.03183, gap 0.128647, positive_month_rate 0.391304."},{"kill_switch_id":"KS_PRIMARY_REGIME_MUTATION_REGIME","condition_type":"PRIMARY_REGIME","condition":"MUTATION_REGIME","action":"BLOCK_FOR_MATCHING_RULE_CONTEXT","supporting_events":2319,"weighted_15m_cluster_hit_rate":NaN,"reason":"Selected-rule bracket result was weak: mean -10.853385, gap 0.366537, positive_month_rate 0.538462."},{"kill_switch_id":"KS_PRIMARY_REGIME_BOUNDARY_REGIME","condition_type":"PRIMARY_REGIME","condition":"BOUNDARY_REGIME","action":"BLOCK_FOR_MATCHING_RULE_CONTEXT","supporting_events":676,"weighted_15m_cluster_hit_rate":NaN,"reason":"Selected-rule bracket result was weak: mean 35.757396, gap 0.201183, positive_month_rate 0.428571."},{"kill_switch_id":"KS_MUTATION_STATE_nan","condition_type":"MUTATION_STATE","condition":NaN,"action":"BLOCK_FOR_MATCHING_RULE_CONTEXT","supporting_events":887,"weighted_15m_cluster_hit_rate":NaN,"reason":"Selected-rule bracket result was weak: mean -0.052988, gap 0.166854, positive_month_rate 0.75."}],"notes":["Live scoring is browser-side and uses V6 production calibration memory plus V5 rule matching.","BingX is primary; Binance futures is fallback; Binance REST 1m klines bootstrap rolling memory.","Costs, spread, slippage and funding are not included."]};
+const TARTARUS_V4_CONFIG={"version":"TARTARUS_V4_WHISPER_LAYER","basis":"v2/v3 strict no-hindsight 37-month demolition","mode":"whisper_only_not_execution","rules":[{"tartarus_v2_rule_id":"TAR_V2S_R23","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","delay_min":1,"tp_ticks":500,"sl_ticks":700,"horizon_min":60,"matches":23212,"months_present":37,"mean_result_ticks":22.6025762537,"median_result_ticks":500.0,"positive_rate":0.5999052214,"tp_first_rate":0.5936584525,"sl_first_rate":0.389496812,"same_minute_rate":0.0006462175,"no_touch_rate":0.016198518,"mean_favorable_ticks":1553.950887472,"mean_adverse_ticks":1559.4659658797,"positive_months":26,"tested_months":37,"positive_month_rate":0.7027027027,"tartarus_integrity_score":271.1073629409,"v3_verdict":"TARTARUS_STRICT_SURVIVOR","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"MID_FIELD","ret15_bin":"","heat_bin":"","discovery_occurrences":30,"discovery_score":363.8585643025,"live_role":"STRICT_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."},{"tartarus_v2_rule_id":"TAR_V2S_R32","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","delay_min":1,"tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches":23212,"months_present":37,"mean_result_ticks":22.8385748751,"median_result_ticks":500.0,"positive_rate":0.6014130622,"tp_first_rate":0.5986989488,"sl_first_rate":0.393417198,"same_minute_rate":0.0006462175,"no_touch_rate":0.0072376357,"mean_favorable_ticks":1912.3633034637,"mean_adverse_ticks":1944.4302085128,"positive_months":23,"tested_months":37,"positive_month_rate":0.6216216216,"tartarus_integrity_score":266.4167656963,"v3_verdict":"TARTARUS_STRICT_SURVIVOR","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"MID_FIELD","ret15_bin":"","heat_bin":"","discovery_occurrences":30,"discovery_score":336.1318976359,"live_role":"STRICT_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."},{"tartarus_v2_rule_id":"TAR_V2S_R38","rule_shape":"CMD_CLUSTER_SESSION","action":"SHORT","delay_min":5,"tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches":47773,"months_present":37,"mean_result_ticks":14.6004437653,"median_result_ticks":500.0,"positive_rate":0.5941222029,"tp_first_rate":0.5909614217,"sl_first_rate":0.3994097084,"same_minute_rate":0.0007535637,"no_touch_rate":0.0088753061,"mean_favorable_ticks":1861.6792330396,"mean_adverse_ticks":1875.2823142779,"positive_months":23,"tested_months":37,"positive_month_rate":0.6216216216,"tartarus_integrity_score":267.230294628,"v3_verdict":"TARTARUS_CONDITIONAL_FORBIDDEN","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"","ret15_bin":"","heat_bin":"","discovery_occurrences":115,"discovery_score":331.0235041375,"live_role":"CONDITIONAL_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."},{"tartarus_v2_rule_id":"TAR_V2S_R07","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","delay_min":3,"tp_ticks":500,"sl_ticks":700,"horizon_min":60,"matches":23212,"months_present":37,"mean_result_ticks":17.5934430467,"median_result_ticks":500.0,"positive_rate":0.5957694296,"tp_first_rate":0.5894364984,"sl_first_rate":0.393158711,"same_minute_rate":0.000775461,"no_touch_rate":0.0166293297,"mean_favorable_ticks":1553.4222815785,"mean_adverse_ticks":1569.1965793555,"positive_months":23,"tested_months":37,"positive_month_rate":0.6216216216,"tartarus_integrity_score":263.2611780692,"v3_verdict":"TARTARUS_CONDITIONAL_FORBIDDEN","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"MID_FIELD","ret15_bin":"","heat_bin":"","discovery_occurrences":30,"discovery_score":390.6385643025,"live_role":"CONDITIONAL_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."},{"tartarus_v2_rule_id":"TAR_V2S_R09","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","delay_min":3,"tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches":23212,"months_present":37,"mean_result_ticks":17.6740909874,"median_result_ticks":500.0,"positive_rate":0.597191108,"tp_first_rate":0.5942615888,"sl_first_rate":0.3975099087,"same_minute_rate":0.000775461,"no_touch_rate":0.0074530415,"mean_favorable_ticks":1911.5788385318,"mean_adverse_ticks":1952.0840944339,"positive_months":21,"tested_months":37,"positive_month_rate":0.5675675676,"tartarus_integrity_score":260.0761977934,"v3_verdict":"TARTARUS_CONDITIONAL_FORBIDDEN","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"MID_FIELD","ret15_bin":"","heat_bin":"","discovery_occurrences":30,"discovery_score":379.5052309692,"live_role":"CONDITIONAL_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."},{"tartarus_v2_rule_id":"TAR_V2S_R08","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","delay_min":10,"tp_ticks":500,"sl_ticks":700,"horizon_min":60,"matches":23212,"months_present":37,"mean_result_ticks":8.5878855764,"median_result_ticks":500.0,"positive_rate":0.5881871446,"tp_first_rate":0.5819403757,"sl_first_rate":0.4003101844,"same_minute_rate":0.0012062726,"no_touch_rate":0.0165431673,"mean_favorable_ticks":1558.7053679131,"mean_adverse_ticks":1589.4241771498,"positive_months":24,"tested_months":37,"positive_month_rate":0.6486486486,"tartarus_integrity_score":259.4611794082,"v3_verdict":"TARTARUS_CONDITIONAL_FORBIDDEN","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"MID_FIELD","ret15_bin":"","heat_bin":"","discovery_occurrences":30,"discovery_score":382.6452309692,"live_role":"CONDITIONAL_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."},{"tartarus_v2_rule_id":"TAR_V2S_R30","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","delay_min":3,"tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches":12569,"months_present":34,"mean_result_ticks":14.918052351,"median_result_ticks":500.0,"positive_rate":0.593921553,"tp_first_rate":0.5901821943,"sl_first_rate":0.3985201687,"same_minute_rate":0.0004773649,"no_touch_rate":0.0108202721,"mean_favorable_ticks":1801.3715490492,"mean_adverse_ticks":1696.3643885751,"positive_months":22,"tested_months":34,"positive_month_rate":0.6470588235,"tartarus_integrity_score":258.2542276265,"v3_verdict":"TARTARUS_CONDITIONAL_FORBIDDEN","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"LOWER_FIELD","ret15_bin":"","heat_bin":"","discovery_occurrences":48,"discovery_score":338.5970623849,"live_role":"CONDITIONAL_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."},{"tartarus_v2_rule_id":"TAR_V2S_R21","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","delay_min":10,"tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches":23212,"months_present":37,"mean_result_ticks":8.3695071515,"median_result_ticks":500.0,"positive_rate":0.5890056867,"tp_first_rate":0.5868516285,"sl_first_rate":0.4048337067,"same_minute_rate":0.0012062726,"no_touch_rate":0.0071083922,"mean_favorable_ticks":1915.1993796312,"mean_adverse_ticks":1965.4480441151,"positive_months":23,"tested_months":37,"positive_month_rate":0.6216216216,"tartarus_integrity_score":257.7193161012,"v3_verdict":"TARTARUS_CONDITIONAL_FORBIDDEN","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"MID_FIELD","ret15_bin":"","heat_bin":"","discovery_occurrences":30,"discovery_score":368.8252309692,"live_role":"CONDITIONAL_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."},{"tartarus_v2_rule_id":"TAR_V2S_R35","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","delay_min":15,"tp_ticks":500,"sl_ticks":700,"horizon_min":60,"matches":23212,"months_present":37,"mean_result_ticks":10.102920903,"median_result_ticks":500.0,"positive_rate":0.589608823,"tp_first_rate":0.5831466483,"sl_first_rate":0.3995778046,"same_minute_rate":0.0008616233,"no_touch_rate":0.0164139238,"mean_favorable_ticks":1567.4530846114,"mean_adverse_ticks":1589.7901516457,"positive_months":20,"tested_months":37,"positive_month_rate":0.5405405405,"tartarus_integrity_score":253.8843581811,"v3_verdict":"TARTARUS_CONDITIONAL_FORBIDDEN","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"MID_FIELD","ret15_bin":"","heat_bin":"","discovery_occurrences":30,"discovery_score":333.9185643025,"live_role":"CONDITIONAL_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."},{"tartarus_v2_rule_id":"TAR_V2S_R34","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","delay_min":15,"tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches":23212,"months_present":37,"mean_result_ticks":10.0396777529,"median_result_ticks":500.0,"positive_rate":0.5905566087,"tp_first_rate":0.5883594692,"sl_first_rate":0.4039290022,"same_minute_rate":0.0008616233,"no_touch_rate":0.0068499052,"mean_favorable_ticks":1924.2511631915,"mean_adverse_ticks":1963.0846114079,"positive_months":20,"tested_months":37,"positive_month_rate":0.5405405405,"tartarus_integrity_score":253.868823113,"v3_verdict":"TARTARUS_CONDITIONAL_FORBIDDEN","core_cluster":"CORE_300_500","session":"KL_16_23_FIRE","pos60_bin":"MID_FIELD","ret15_bin":"","heat_bin":"","discovery_occurrences":30,"discovery_score":334.4185643025,"live_role":"CONDITIONAL_WHISPER","live_command":"TARTARUS_SHORT_WHISPER","execution_permission":"WATCH_ONLY_NOT_EXECUTION","doctrine":"Tartarus whispers forbidden fire only. Gehenna/Jupiter must still judge before any execution."}],"commands":[{"tartarus_display":"TARTARUS_SHORT_WHISPER","meaning":"Rejected/unborn fire resembles strict short-side forbidden survivor. Watch short-side continuation or rejection; not automatic execution.","action":"WATCH ONLY \u00b7 WAIT FOR GEHENNA/JUPITER CONFIRMATION"},{"tartarus_display":"TARTARUS_CONDITIONAL_SHORT_WHISPER","meaning":"Rejected/unborn fire resembles a conditional short forbidden pattern. Treat as weaker than strict survivor.","action":"WATCH ONLY \u00b7 DO NOT FRONT-RUN"},{"tartarus_display":"TARTARUS_LONG_WHISPER","meaning":"Forbidden long structure exists but is secondary and more dangerous.","action":"WATCH ONLY \u00b7 REQUIRE STRONGER COUNCIL CONFIRMATION"},{"tartarus_display":"HYDRA_WHIPSAW_WARNING","meaning":"Rejected occurrence environment can attack both sides.","action":"ABSTAIN OR OBSERVE"},{"tartarus_display":"NO_FORBIDDEN_FIRE","meaning":"No Tartarus survivor pattern is active.","action":"IGNORE TARTARUS"}],"law":"Gehenna executes. Tartarus whispers. Jupiter crowns."};
+const TICK=GEHENNA.tick||1e-7;
+let priceStream=[], candleMap=new Map(), candles=[], wsA=null, wsB=null, bingxTries=0, binanceTries=0, lastLive=0, liveSource='—', lastCommand='NO_EDGE';
+const E=id=>document.getElementById(id); const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)); const pad=n=>(n<10?'0':'')+n; const fmtPx=x=>{x=parseFloat(x);return isFinite(x)?x.toFixed(7):'—'}; const pct=x=>isFinite(x)?(x*100).toFixed(1)+'%':'—';
+function setStatus(s){E('feedStatus').textContent=s} function setSource(s){liveSource=s;E('feedSource').textContent=s}
+function mytDate(){return new Date(Date.now()+8*3600000)} function mytHour(){return mytDate().getUTCHours()} function mytMinuteOfDay(){let d=mytDate();return d.getUTCHours()*60+d.getUTCMinutes()}
+setInterval(()=>{let d=mytDate();E('mytClock').textContent=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())+' '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())},1000);
+function q(field,key,fb){let o=GEHENNA.production_thresholds[field]||{}; return Number.isFinite(o[key])?o[key]:fb}
+function minuteKey(t){return Math.floor(t/60000)*60000}
+function rebuildCandlesFromKlines(data){candleMap.clear(); candles=[]; priceStream=[]; for(const c of data){let t=+c[0], o=+c[1], h=+c[2], l=+c[3], cl=+c[4]; if(!(cl>0))continue; let k=minuteKey(t); let obj={t:k,o,h,l,c:cl,source:'bootstrap'}; candleMap.set(k,obj); candles.push(obj); priceStream.push({t:k+59000,px:cl})} candles.sort((a,b)=>a.t-b.t); priceStream=priceStream.slice(-2000);}
+function updateCurrentCandle(px,t=Date.now()){let k=minuteKey(t); let c=candleMap.get(k); if(!c){c={t:k,o:px,h:px,l:px,c:px,source:'live'}; candleMap.set(k,c); candles.push(c); if(candles.length>3000){let old=candles.shift(); candleMap.delete(old.t)}} else {c.h=Math.max(c.h,px); c.l=Math.min(c.l,px); c.c=px}}
+function recentCandles(n){return candles.slice(-n)} function lastClose(n){let arr=recentCandles(n+1); return arr.length>n?arr[0].c:null} function tickDiff(a,b){return Math.round((a-b)/TICK)}
+function rangeTicks(arr){if(!arr.length)return 0; let hi=Math.max(...arr.map(x=>x.h)), lo=Math.min(...arr.map(x=>x.l)); return Math.round((hi-lo)/TICK)}
+function pathEfficiency(arr){if(arr.length<3)return 0; let net=Math.abs(arr[arr.length-1].c-arr[0].c)/TICK; let path=0; for(let i=1;i<arr.length;i++)path+=Math.abs(arr[i].c-arr[i-1].c)/TICK; return path?clamp(net/path,0,1):0}
+function entropy(arr){if(arr.length<20)return null; let up=0,n=0; for(let i=1;i<arr.length;i++){if(arr[i].c!==arr[i-1].c){n++; if(arr[i].c>arr[i-1].c)up++}} if(n<10)return null; let p=up/n, r=1-p; return -(p*Math.log2(p+1e-9)+r*Math.log2(r+1e-9))}
+function flips(arr){let f=0,last=0; for(let i=1;i<arr.length;i++){let s=Math.sign(arr[i].c-arr[i-1].c); if(s&&last&&s!==last)f++; if(s)last=s} return f}
+function rangePosition(arr,px){if(arr.length<3)return .5; let hi=Math.max(...arr.map(x=>x.h)), lo=Math.min(...arr.map(x=>x.l)); return hi>lo?clamp((px-lo)/(hi-lo),0,1):.5}
+function inferTargetCluster(rt, r15){let x=Math.max(rt,r15*.25); if(x>=900&&x<=1300)return 'CORE_900_1100'; if(x>=700&&x<900)return 'CORE_700_900'; return 'CORE_300_500'}
+function confidence(score){if(score>=78)return 'EXTREME'; if(score>=58)return 'MEDIUM'; if(score>=42)return 'LOW'; return 'NONE'}
+function calcLiveState(px){let arr15=recentCandles(15), arr30=recentCandles(30), arr60=recentCandles(60), arr80=recentCandles(80), arr180=recentCandles(180); let cur=candles[candles.length-1]; let rt=cur?Math.round((cur.h-cur.l)/TICK):0; let r15=rangeTicks(arr15), r30=rangeTicks(arr30), r60=rangeTicks(arr60); let prev5=lastClose(5), prev15=lastClose(15); let ret5=prev5?tickDiff(px,prev5):0, ret15=prev15?tickDiff(px,prev15):0; let eff30=pathEfficiency(arr30), eff60=pathEfficiency(arr60); let ent=entropy(arr80); let fl=flips(arr80); let pos60=rangePosition(arr60,px), pos180=rangePosition(arr180,px); let trq75=q('tick_range','q75',215), trq90=q('tick_range','q90',391), trq95=q('tick_range','q95',553), trq99=q('tick_range','q99',1060); let ign=0; ign+=clamp((rt-trq75)/(trq95-trq75)*32,0,32); ign+=clamp((r15-trq90)/(trq99-trq90)*28,0,28); ign+=Math.abs(ret5)>=trq75?14:0; ign+=Math.abs(ret15)>=trq90?12:0; ign+=(pos60>.78||pos60<.22)?10:0; ign+=(mytHour()>=0&&mytHour()<=23)?4:0; ign=clamp(ign,0,100); let unruh=(Math.abs(ret5)>=trq75 || r15>=trq90)?1:0; let blackhole=(pos60>.82||pos60<.18||pos180>.88||pos180<.12)?1:0; let landauer=(ent!=null&&ent>.94&&eff30<.22)?1:0; let zeno=(fl>=28&&eff30<.28)?1:0; let loschmidt=(ret5&&ret15&&Math.sign(ret5)!==Math.sign(ret15))?1:0; let mutation=(r60>=trq99*1.35 || rt>=trq99)?1:0; let longScore=0, shortScore=0; if(ign>=38){ longScore+=(pos60<.35?30:0)+(ret5<0?18:0)+(blackhole&&pos60<.30?20:0)+(loschmidt&&ret5>0?10:0); shortScore+=(pos60>.65?30:0)+(ret5>0?18:0)+(blackhole&&pos60>.70?20:0)+(loschmidt&&ret5<0?10:0); } longScore=clamp(longScore,0,100); shortScore=clamp(shortScore,0,100); let abstain=0; abstain+=zeno?38:0; abstain+=landauer?36:0; abstain+=mutation?28:0; abstain+=(Math.abs(longScore-shortScore)<10&&ign>=45)?14:0; abstain+=ent!=null&&ent>.98?10:0; abstain=clamp(abstain,0,100); let target=inferTargetCluster(rt,r15); let conf=confidence(ign); let final='NO_EDGE', dir=0; if(candles.length<80) final='WARMUP_MEMORY'; else if(zeno) final='ADAPTIVE_ZENO_ABSTAIN'; else if(landauer) final='ADAPTIVE_LANDAUER_ABSTAIN'; else if(mutation&&abstain>=60) final='ADAPTIVE_MUTATION_ABSTAIN'; else if(ign>=42 && abstain<66 && Math.max(longScore,shortScore)>=42){ if(shortScore>longScore+8){final='ADAPTIVE_SHORT_IGNITION';dir=-1} else if(longScore>shortScore+8){final='ADAPTIVE_LONG_IGNITION';dir=1} else final='ADAPTIVE_VOLATILITY_ONLY_NO_DIRECTION'; } else if(ign>=35 && blackhole) final='ADAPTIVE_CLEAR_FIELD_BREAKOUT_WATCH'; else if(ign>=32) final='ADAPTIVE_BOUNDARY_REJECTION_WATCH'; return {px,rt,r15,r30,r60,ret5,ret15,eff30,eff60,ent,fl,pos60,pos180,ignition:Math.round(ign),longScore:Math.round(longScore),shortScore:Math.round(shortScore),abstain:Math.round(abstain),unruh,blackhole,landauer,zeno,loschmidt,mutation,target,conf,final,dir,hour:mytHour(),minute:mytMinuteOfDay()} }
+function findRule(st){let candidates=GEHENNA.rules.filter(r=>r.v5_operational_tier==='TIER_1_EXECUTION_CANDIDATE'&&r.adaptive_final_signal===st.final&&r.target_cluster===st.target&&r.adaptive_confidence_tier===st.conf); if(candidates.length)return candidates.sort((a,b)=>a.v5_rank-b.v5_rank)[0]; return null}
+function hourGate(rule,hr){if(!rule)return 'NO_RULE'; let m=GEHENNA.hour_gate_map[rule.v5_rule_id]||{}; return m[String(hr)]||'CAUTION_SELECTIVE_GATE'}
+function decide(st){let rule=findRule(st), hg=hourGate(rule,st.hour); let hard=['ADAPTIVE_ZENO_ABSTAIN','ADAPTIVE_LANDAUER_ABSTAIN','ADAPTIVE_MUTATION_ABSTAIN'].includes(st.final); let cmd='NO_EDGE', why='No V5 action.'; if(st.final==='WARMUP_MEMORY'){cmd='WARMUP'; why='Need at least 80 one-minute candles for live scoring.'} else if(hard){cmd='HARD_ABSTAIN'; why='V3.5-style live state says direction is frozen, erased, or mutated.'} else if(st.abstain>=70){cmd='HARD_ABSTAIN'; why='Adaptive abstain risk is in danger band.'} else if(rule && hg==='ALLOW_EXECUTION_GATE'){cmd='EXECUTE_TIER_1'; why=`Matched ${rule.v5_rule_id} · TP ${rule.tp_ticks} / SL ${rule.sl_ticks} / horizon ${rule.horizon_minutes}m · next 1m open only.`} else if(rule && hg==='CAUTION_SELECTIVE_GATE'){cmd='CAUTION_SELECTIVE'; why=`Matched ${rule.v5_rule_id}, but hour gate is caution. Size down or wait for cleaner confirmation.`} else if(rule && hg==='BLOCK_OR_ABSTAIN_GATE'){cmd='HARD_ABSTAIN'; why=`Matched ${rule.v5_rule_id}, but hour gate blocks execution.`} else if(st.final.includes('WATCH')){cmd='WATCH_ONLY'; why='Structure is active but not an executable V5 Tier-1 match.'} else if(st.final==='ADAPTIVE_VOLATILITY_ONLY_NO_DIRECTION'){cmd='VOLATILITY_ONLY'; why='Cluster fire may exist but direction is not clean.'} return {cmd,why,rule,hg}}
+
+const V7={cooldownUntil:0,lastStateKey:'',lastLoggedKey:'',lastLogAt:0,tradeCount:0,signalCount:0,logs:[],strict:true};
+function v7Time(){let d=mytDate(); return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())+' KL'}
+function v7MsToText(ms){if(ms<=0)return 'READY'; let s=Math.ceil(ms/1000), m=Math.floor(s/60), r=s%60; return m+'m '+pad(r)+'s'}
+function v7AddLog(kind,text,cls){let now=Date.now(), key=kind+'|'+text; if(key===V7.lastLoggedKey && now-V7.lastLogAt<60000)return; V7.lastLoggedKey=key; V7.lastLogAt=now; V7.logs.unshift({t:v7Time(),kind,text,cls:cls||''}); V7.logs=V7.logs.slice(0,30); V7.signalCount++; let box=E('v7Log'); if(box)box.innerHTML=V7.logs.map(x=>`<div class="v7-log-item ${x.cls||''}"><b>${x.t} · ${x.kind}</b><br>${x.text}</div>`).join(''); let st=E('v7Stats'); if(st)st.textContent=`Session signals: ${V7.signalCount} · Executions armed: ${V7.tradeCount} · Duplicate spam suppressed.`}
+function v7KillReason(st,d){if(st.final==='WARMUP_MEMORY')return 'warming memory'; if(['ADAPTIVE_ZENO_ABSTAIN','ADAPTIVE_LANDAUER_ABSTAIN','ADAPTIVE_MUTATION_ABSTAIN'].includes(st.final))return st.final.replace('ADAPTIVE_','').replaceAll('_',' ').toLowerCase(); if(st.abstain>=70)return 'abstain risk danger band'; if(d.rule&&d.hg==='BLOCK_OR_ABSTAIN_GATE')return 'hour gate blocks '+d.rule.v5_rule_id; if(d.rule&&d.hg==='CAUTION_SELECTIVE_GATE')return 'hour gate caution'; if(!d.rule&&st.final.includes('IGNITION'))return 'no surviving V5 Tier-1 rule match'; if(st.final==='ADAPTIVE_VOLATILITY_ONLY_NO_DIRECTION')return 'fire without direction'; if(st.final.includes('WATCH'))return 'watch structure only'; return 'none'}
+function updateV7Console(st,d){let now=Date.now(), rule=d.rule, baseCmd=d.cmd, kill=v7KillReason(st,d); let cdLeft=V7.cooldownUntil-now; let execAllowed=(baseCmd==='EXECUTE_TIER_1'&&rule&&cdLeft<=0); let stateKey=[baseCmd,rule?rule.v5_rule_id:'NO_RULE',st.final,st.target,st.conf,d.hg].join('|'); let display='NO EDGE', cls='blue', doctrine=d.why;
+  if(st.final==='WARMUP_MEMORY'){display='WARMUP MEMORY'; cls='gold'; doctrine='Need rolling 1-minute candle memory before any command is valid.'}
+  else if(cdLeft>0 && ['EXECUTE_TIER_1','CAUTION_SELECTIVE'].includes(baseCmd)){display='COOLDOWN HOLD'; cls='gold'; doctrine='Valid fire may be present, but V7 blocks duplicate execution until cooldown expires.'}
+  else if(execAllowed){display='EXECUTE TIER-1'; cls='green'; V7.cooldownUntil=now+(rule.horizon_minutes||30)*60000; V7.tradeCount++; doctrine=`${rule.v5_rule_id} ARMED · ${rule.adaptive_final_signal.replace('ADAPTIVE_','')} · TP ${rule.tp_ticks}t / SL ${rule.sl_ticks}t / ${rule.horizon_minutes}m · next 1m open only.`; v7AddLog('EXECUTE', doctrine, 'green')}
+  else if(baseCmd==='CAUTION_SELECTIVE'){display='CAUTION SELECTIVE'; cls='gold'; doctrine=d.why}
+  else if(baseCmd==='HARD_ABSTAIN'){display='ABSTAIN'; cls='red'; doctrine=d.why}
+  else if(baseCmd==='WATCH_ONLY'){display='WATCH ONLY'; cls='purple'; doctrine=d.why}
+  else if(baseCmd==='VOLATILITY_ONLY'){display='VOLATILITY ONLY'; cls='orange'; doctrine=d.why}
+  else {display=baseCmd.replaceAll('_',' '); cls='blue'; doctrine=d.why}
+  if(stateKey!==V7.lastStateKey && !execAllowed){ if(['CAUTION_SELECTIVE','HARD_ABSTAIN','WATCH_ONLY','VOLATILITY_ONLY'].includes(baseCmd)) v7AddLog(baseCmd.replaceAll('_',' '), `${st.final} · ${kill}`, cls); V7.lastStateKey=stateKey; }
+  E('v7Command').textContent=display; E('v7Command').className='v7-command '+cls; E('v7Doctrine').textContent=doctrine; E('v7RulePill').textContent='RULE: '+(rule?rule.v5_rule_id:'—'); E('v7BracketPill').textContent=rule?`BRACKET: ${rule.adaptive_final_signal.includes('SHORT')?'SHORT':'LONG'} · TP ${rule.tp_ticks}t · SL ${rule.sl_ticks}t · ${rule.horizon_minutes}m`:'BRACKET: —'; E('v7CooldownPill').textContent='COOLDOWN: '+v7MsToText(V7.cooldownUntil-Date.now()); E('v7ModePill').textContent='MODE: STRICT TIER-1 · 3–7/DAY'; E('v7NextEligible').textContent=v7MsToText(V7.cooldownUntil-Date.now()); E('v7KillReason').textContent=kill; E('v7DailyDoctrine').textContent='Strict Tier-1: 3–7/day';
+  E('commandState').textContent=display; E('commandState').className='bigstate '+cls; E('commandWhy').textContent=doctrine; E('ruleBadge').textContent='RULE: '+(rule?rule.v5_rule_id:'—');
+}
+
+
+const V10_STATE={last:'',lastLoggedAt:0};
+function v10Clamp(x){return Math.max(0,Math.min(100,Math.round(x||0)))}
+function v10TrapHour(hour){return (V10_CONFIG.trap_hours||[]).includes(Number(hour))}
+function v10StrongHour(hour){return (V10_CONFIG.strong_hours||[]).includes(Number(hour))}
+function v10HumanPulse(st){
+  let shortPulse=0,longPulse=0;
+  if(st.pos60!=null){shortPulse += Math.max(0,(st.pos60-.52)/.48)*38; longPulse += Math.max(0,(.48-st.pos60)/.48)*34;}
+  if(st.ret15!=null){shortPulse += Math.max(0,st.ret15/350)*22; longPulse += Math.max(0,(-st.ret15)/350)*20;}
+  shortPulse += Math.min(18,(st.r60||0)/650*18); longPulse += Math.min(14,(st.r60||0)/750*14);
+  if(st.unruh) {shortPulse+=8; longPulse+=6} if(st.blackhole){shortPulse+=8; longPulse+=6}
+  if(st.landauer||st.zeno||st.mutation){shortPulse-=18; longPulse-=18}
+  return {short:v10Clamp(shortPulse), long:v10Clamp(longPulse)};
+}
+function v10ShadowRisk(st,d,h){
+  let r=0, side=d&&d.rule?(d.rule.adaptive_final_signal.includes('LONG')?'LONG':d.rule.adaptive_final_signal.includes('SHORT')?'SHORT':'NONE'):'NONE';
+  if(st.landauer)r+=26; if(st.zeno)r+=30; if(st.mutation)r+=22; if(st.abstain>=70)r+=25;
+  if(side==='LONG'){r+=18; if(st.pos60>.55)r+=20; if(h.short>h.long+12)r+=20;}
+  if(side==='SHORT'){if(st.ret15<0)r+=14; if(st.pos60<.35)r+=16; if(h.long>h.short+16)r+=18;}
+  if(!d.rule && st.final&&st.final.includes('IGNITION'))r+=20;
+  return v10Clamp(r);
+}
+function v10SimpsonIntegrity(st,d){
+  let risk=0;
+  if(d&&d.hg==='BLOCK_OR_ABSTAIN_GATE')risk+=42;
+  if(d&&d.hg==='CAUTION_SELECTIVE_GATE')risk+=22;
+  if(v10TrapHour(st.hour))risk+=26;
+  if(st.mutation)risk+=25; if(st.zeno)risk+=18; if(st.landauer)risk+=18;
+  if(d&&d.rule&&d.rule.adaptive_final_signal.includes('LONG'))risk+=10;
+  return v10Clamp(100-risk);
+}
+function v10Decide(st,d){
+  let h=v10HumanPulse(st), shadow=v10ShadowRisk(st,d,h), integrity=v10SimpsonIntegrity(st,d), machine=d.cmd;
+  let side=d.rule?(d.rule.adaptive_final_signal.includes('SHORT')?'SHORT':d.rule.adaptive_final_signal.includes('LONG')?'LONG':'NONE'):'NONE';
+  let cmd='NO_EDGE', why='No council member has a valid command.', cls='blue';
+  if(st.final==='WARMUP_MEMORY'){cmd='WARMUP_COUNCIL'; why='Need rolling candle memory before V10 can crown anything.'; cls='gold'}
+  else if(machine==='HARD_ABSTAIN'||st.abstain>=75){cmd='COUNCIL_ABSTAIN'; why='V7 or live risk state has triggered hard abstention. Jupiter refuses execution.'; cls='red'}
+  else if(integrity<45){cmd='SIMPSON_REJECT'; why='Hidden-universe risk is too high: current hour/regime/gate resembles a Simpson trap pocket.'; cls='red'}
+  else if(shadow>=72){cmd='SHADOW_BLOCK'; why='V9 shadow inversion risk is louder than the execution signal. Block the human impulse.'; cls='red'}
+  else if(machine==='EXECUTE_TIER_1'&&side==='SHORT'&&h.short>=50&&integrity>=55){cmd='FUSION_EXECUTE_SHORT'; why='V7 Tier-1 short, V8 short-exhaustion pulse, V9 shadow silence and Simpson integrity align.'; cls='green'}
+  else if(machine==='EXECUTE_TIER_1'&&side==='LONG'&&h.long>=58&&integrity>=65&&shadow<55){cmd='FUSION_EXECUTE_LONG'; why='Rare long-side fusion: V7 executes and human recovery pulse is strong enough while shadow is quiet.'; cls='green'}
+  else if(machine==='EXECUTE_TIER_1'&&integrity>=55&&shadow<65){cmd='MACHINE_EXECUTE'; why='V7 execution survives shadow and Simpson checks, but human pulse is not strongly aligned.'; cls='green'}
+  else if((h.short>=60||h.long>=60)&&machine!=='EXECUTE_TIER_1'){cmd='HUMAN_WATCH'; why='V8 human pulse is present, but V7 has not granted execution. Watch only; no front-running.'; cls='purple'}
+  else if(machine==='CAUTION_SELECTIVE'||shadow>=50){cmd='JUPITER_DELAY'; why='Contradiction is not fatal, but not silent. Delay until the next cleaner state.'; cls='gold'}
+  return {cmd,why,cls,humanShort:h.short,humanLong:h.long,shadow,integrity,side,machine};
+}
+function updateV10Council(st,d){
+  let c=v10Decide(st,d);
+  const set=(id,txt,cls)=>{let e=E(id); if(e){e.textContent=txt; if(cls)e.className=(id==='v10CouncilCommand'?'v10-command ':'v7-pill ')+cls;}};
+  set('v10CouncilCommand',c.cmd,c.cls); let why=E('v10CouncilWhy'); if(why)why.textContent=c.why;
+  set('v10MachinePill','V7: '+c.machine,c.machine==='EXECUTE_TIER_1'?'green':c.machine==='HARD_ABSTAIN'?'red':'gold');
+  set('v10HumanPill','V8: S '+c.humanShort+' / L '+c.humanLong,(Math.max(c.humanShort,c.humanLong)>=60?'green':'blue'));
+  set('v10ShadowPill','V9: '+c.shadow+'%',c.shadow>=72?'red':c.shadow>=50?'gold':'green');
+  set('v10SimpsonPill','SIMPSON: '+c.integrity+'%',c.integrity<45?'red':c.integrity<65?'gold':'green');
+  set('v10JupiterPill','JUPITER: '+c.cmd,c.cls);
+  let hs=E('v10HumanShort'),hl=E('v10HumanLong'),sr=E('v10ShadowRisk'),si=E('v10SimpsonIntegrity'); if(hs)hs.textContent=c.humanShort+'%'; if(hl)hl.textContent=c.humanLong+'%'; if(sr)sr.textContent=c.shadow+'%'; if(si)si.textContent=c.integrity+'%';
+  let rows=[['Machine',c.machine],['Rule',d.rule?d.rule.v5_rule_id:'—'],['Human Preferred Side',c.humanShort>c.humanLong?'SHORT':'LONG/NEUTRAL'],['Shadow Risk',c.shadow+'%'],['Simpson Integrity',c.integrity+'%'],['Council Verdict',c.cmd],['Doctrine',c.why]];
+  let box=E('v10CouncilRows'); if(box)box.innerHTML=rows.map(r=>`<div class="v10-line"><b>${r[0]}</b><br>${r[1]}</div>`).join('');
+}
+
+/* V10.6 Abstain Decomposition Logic */
+function classifyAbstainDecomposition(st,d,c){
+  const rule=d&&d.rule?d.rule:null;
+  const machine=d?d.cmd:'NO_EDGE';
+  const council=c?c.cmd:'NO_EDGE';
+  const reasons=[];
+  let type='NO EDGE', severity=0, gate='NONE', action='WAIT';
+  if(st.final==='WARMUP_MEMORY'){
+    type='WARMUP MEMORY'; severity=25; gate='ROLLING MEMORY'; action='WAIT FOR CANDLES';
+    reasons.push('Live tape has not built the minimum rolling candle memory yet.');
+  } else if(council==='SIMPSON_REJECT'){
+    type='SIMPSON BLOCK'; severity=92; gate='HIDDEN UNIVERSE CONTRADICTION'; action='DO NOT TOUCH';
+    reasons.push('The rule may look acceptable globally, but the current hidden subgroup resembles a known trap pocket.');
+  } else if(council==='SHADOW_BLOCK' || (c&&c.shadow>=72)){
+    type='SHADOW BLOCK'; severity=Math.max(88,c?c.shadow:88); gate='V9 SHADOW'; action='DO NOT TOUCH';
+    reasons.push('The current state resembles your historical losing-self pattern more than your winning-self pulse.');
+  } else if(council==='COUNCIL_ABSTAIN' || machine==='HARD_ABSTAIN'){
+    type='HARD ABSTAIN'; severity=Math.max(80,st.abstain||0); gate='V7 / JUPITER HARD GATE'; action='DO NOT TRADE';
+    reasons.push('A hard refusal layer is active: Zeno, Landauer, mutation, danger-band abstain, or blocked hour gate.');
+  } else if(council==='JUPITER_DELAY'){
+    type='JUPITER DELAY'; severity=68; gate='COUNCIL CONFLICT'; action='WAIT FOR NEXT STATE';
+    reasons.push('Machine, human pulse, shadow, or Simpson integrity are not cleanly aligned yet.');
+  } else if(V7 && V7.cooldownUntil && Date.now()<V7.cooldownUntil){
+    type='COOLDOWN ABSTAIN'; severity=62; gate='V7 COOLDOWN'; action='WAIT '+v7MsToText(V7.cooldownUntil-Date.now());
+    reasons.push('A previous eligible trigger is still inside its cooldown / horizon discipline.');
+  } else if(machine==='VOLATILITY_ONLY'){
+    type='SOFT ABSTAIN · FIRE WITHOUT DIRECTION'; severity=58; gate='DIRECTION UNCLEAR'; action='WATCH ONLY';
+    reasons.push('Cluster fire may exist, but long and short permission are too balanced.');
+  } else if(machine==='WATCH_ONLY'){
+    type='WATCH ONLY'; severity=48; gate='STRUCTURE FORMING'; action='OBSERVE';
+    reasons.push('A structure is forming, but it is not an executable V5 Tier-1 rule match.');
+  } else if(machine==='CAUTION_SELECTIVE'){
+    type='SOFT ABSTAIN / CAUTION'; severity=52; gate='WEAK HOUR OR GATE'; action='WAIT OR SMALL CAUTION';
+    reasons.push('A rule matched, but the execution gate is not fully clean.');
+  } else if(st.final&&st.final.includes('IGNITION')&&!rule){
+    type='V7 FORMING BUT NOT EXECUTABLE'; severity=46; gate='NO SURVIVING TIER-1 MATCH'; action='WAIT';
+    reasons.push('Ignition exists, but it does not match a distilled V5 Tier-1 execution survivor.');
+  } else if(c && (c.humanShort>=50 || c.humanLong>=50) && machine==='NO_EDGE'){
+    type='HUMAN PULSE FORMING'; severity=42; gate='V8 HUMAN SENSOR ONLY'; action='WATCH, DO NOT FRONT-RUN';
+    reasons.push('Your human pulse is present, but V7 has not permitted execution.');
+  } else if(machine==='EXECUTE_TIER_1' || council==='FUSION_EXECUTE_SHORT' || council==='FUSION_EXECUTE_LONG' || council==='MACHINE_EXECUTE'){
+    type='NOT ABSTAIN · EXECUTION CANDIDATE'; severity=15; gate='GATES ALIGNED'; action='FOLLOW V7/V10 COMMAND';
+    reasons.push('This is not an abstain state; execution logic should be judged by the main command panel.');
+  } else {
+    type='NO EDGE'; severity=28; gate='NO VALID FIRE'; action='STAND DOWN';
+    reasons.push('No valid machine, human, or council command is active.');
+  }
+  if(st.zeno) reasons.push('Zeno freeze: repeated flips / whipsaw risk is active.');
+  if(st.landauer) reasons.push('Landauer erasure: direction information is too erased.');
+  if(st.mutation) reasons.push('Mutation: current volatility/range state is outside normal law.');
+  if(d&&d.hg==='BLOCK_OR_ABSTAIN_GATE') reasons.push('Hour gate blocks the matched rule.');
+  if(c&&c.integrity<45) reasons.push('Low Simpson integrity: subgroup contradiction risk is elevated.');
+  if(c&&c.shadow>=72) reasons.push('Shadow risk is louder than the self.');
+  return {type,severity:Math.max(0,Math.min(100,Math.round(severity))),gate,action,reasons};
+}
+function updateAbstainDecomposition(st,d,c){
+  const a=classifyAbstainDecomposition(st,d,c);
+  const cls=a.severity>=80?'red':a.severity>=50?'gold':a.type.includes('EXECUTION')?'green':'blue';
+  const set=(id,txt,klass)=>{let e=E(id); if(e){e.textContent=txt; if(klass)e.className=klass;}};
+  set('abstainType',a.type,'abstain-status '+cls);
+  set('abstainWhy',a.reasons[0]||'No refusal reason detected.','abstain-reason');
+  set('abstainSeverityPill','SEVERITY: '+a.severity+'%','abstain-pill '+cls);
+  set('abstainPrimaryGatePill','PRIMARY GATE: '+a.gate,'abstain-pill');
+  set('abstainActionPill','ACTION: '+a.action,'abstain-pill '+cls);
+  let f=E('abstainDecompFill'); if(f)f.style.width=a.severity+'%';
+  let rows=[
+    ['Refusal Type',a.type],
+    ['Primary Gate',a.gate],
+    ['Action',a.action],
+    ['Machine Command',d?d.cmd:'—'],
+    ['Council Command',c?c.cmd:'—'],
+    ['V3.5 Signal',st.final||'—'],
+    ['V8 Human Pulse',c?('Short '+c.humanShort+'% / Long '+c.humanLong+'%'):'—'],
+    ['V9 Shadow Risk',c?(c.shadow+'%'):'—'],
+    ['Simpson Integrity',c?(c.integrity+'%'):'—']
+  ];
+  if(a.reasons.length>1) rows.push(['Additional Wounds',a.reasons.slice(1).join(' · ')]);
+  let box=E('abstainBreakdownRows');
+  if(box)box.innerHTML=rows.map(r=>`<div class="abstain-line"><span class="name">${r[0]}</span><br><span class="num">${r[1]}</span></div>`).join('');
+}
+
+
+/* TARTARUS V4 WHISPER LAYER — no execution, no feed changes */
+const TARTARUS_V5_TRIBUNAL={"engine":"Tartarus v5 \u2014 Jupiter Tribunal","mainstream_base":"V10.6.3 live-memory/chart-fixed + Tartarus v4 whisper layer","rules":[{"tartarus_rule_id":"TAR_V2S_R23","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":60,"matches_37m":23212,"mean_result_ticks":22.6026,"positive_rate":0.599905,"tp_first_rate":0.593658,"sl_first_rate":0.389497,"positive_month_rate":0.702703,"integrity_score":271.1074,"v5_jupiter_verdict":"JUPITER_PROBATION","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."},{"tartarus_rule_id":"TAR_V2S_R32","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches_37m":23212,"mean_result_ticks":22.8386,"positive_rate":0.601413,"tp_first_rate":0.598699,"sl_first_rate":0.393417,"positive_month_rate":0.621622,"integrity_score":266.4168,"v5_jupiter_verdict":"JUPITER_DELAY","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."},{"tartarus_rule_id":"TAR_V2S_R38","rule_shape":"CMD_CLUSTER_SESSION","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches_37m":47773,"mean_result_ticks":14.6004,"positive_rate":0.594122,"tp_first_rate":0.590961,"sl_first_rate":0.39941,"positive_month_rate":0.621622,"integrity_score":267.2303,"v5_jupiter_verdict":"JUPITER_DELAY","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."},{"tartarus_rule_id":"TAR_V2S_R07","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":60,"matches_37m":23212,"mean_result_ticks":17.5934,"positive_rate":0.595769,"tp_first_rate":0.589436,"sl_first_rate":0.393159,"positive_month_rate":0.621622,"integrity_score":263.2612,"v5_jupiter_verdict":"JUPITER_DELAY","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."},{"tartarus_rule_id":"TAR_V2S_R09","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches_37m":23212,"mean_result_ticks":17.6741,"positive_rate":0.597191,"tp_first_rate":0.594262,"sl_first_rate":0.39751,"positive_month_rate":0.567568,"integrity_score":260.0762,"v5_jupiter_verdict":"JUPITER_DELAY","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."},{"tartarus_rule_id":"TAR_V2S_R08","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":60,"matches_37m":23212,"mean_result_ticks":8.5879,"positive_rate":0.588187,"tp_first_rate":0.58194,"sl_first_rate":0.40031,"positive_month_rate":0.648649,"integrity_score":259.4612,"v5_jupiter_verdict":"JUPITER_DELAY","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."},{"tartarus_rule_id":"TAR_V2S_R30","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches_37m":12569,"mean_result_ticks":14.9181,"positive_rate":0.593922,"tp_first_rate":0.590182,"sl_first_rate":0.39852,"positive_month_rate":0.647059,"integrity_score":258.2542,"v5_jupiter_verdict":"JUPITER_DELAY","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."},{"tartarus_rule_id":"TAR_V2S_R21","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches_37m":23212,"mean_result_ticks":8.3695,"positive_rate":0.589006,"tp_first_rate":0.586852,"sl_first_rate":0.404834,"positive_month_rate":0.621622,"integrity_score":257.7193,"v5_jupiter_verdict":"JUPITER_DELAY","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."},{"tartarus_rule_id":"TAR_V2S_R35","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":60,"matches_37m":23212,"mean_result_ticks":10.1029,"positive_rate":0.589609,"tp_first_rate":0.583147,"sl_first_rate":0.399578,"positive_month_rate":0.540541,"integrity_score":253.8844,"v5_jupiter_verdict":"JUPITER_REJECT","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."},{"tartarus_rule_id":"TAR_V2S_R34","rule_shape":"CMD_CLUSTER_SESSION_POS60","action":"SHORT","tp_ticks":500,"sl_ticks":700,"horizon_min":90,"matches_37m":23212,"mean_result_ticks":10.0397,"positive_rate":0.590557,"tp_first_rate":0.588359,"sl_first_rate":0.403929,"positive_month_rate":0.540541,"integrity_score":253.8688,"v5_jupiter_verdict":"JUPITER_REJECT","execution_permission":"WHISPER_ONLY_NO_EXECUTION","tribunal_doctrine":"Tartarus cannot execute. Jupiter may only promote a whisper to probation/watch; Gehenna remains the execution authority."}],"commands":[{"tribunal_command":"JUPITER_REJECTS_TARTARUS","meaning":"Forbidden whisper appears during danger contradiction, hard abstain, Hydra risk, or weak 37m integrity.","operator_action":"Ignore Tartarus. Obey Gehenna."},{"tribunal_command":"JUPITER_DELAYS_TARTARUS","meaning":"Forbidden whisper is interesting but timing or council contradiction is unresolved.","operator_action":"Watch only. Wait for next candle/state."},{"tribunal_command":"TARTARUS_PROBATION_WATCH","meaning":"Strict survivor forbidden short pattern is present and Gehenna is not executing, but risk is acceptable.","operator_action":"Watch only. Mark for future law; do not execute from Tartarus alone."},{"tribunal_command":"GEHENNA_EXECUTES_TARTARUS_SILENT","meaning":"Gehenna has executable authority; Tartarus does not need to interfere.","operator_action":"Follow Gehenna/V7/V10 command stack."},{"tribunal_command":"NO_FORBIDDEN_CASE","meaning":"No meaningful Tartarus whisper is active.","operator_action":"No Tartarus relevance."}],"law":"Tartarus may whisper. Jupiter may judge. Gehenna alone may execute."};
+
+function tribunalRuleMeta(ruleId){let rules=(TARTARUS_V5_TRIBUNAL.rules||[]); return rules.find(r=>r.tartarus_rule_id===ruleId)||null;}
+function tartarusV5Decide(st,d,t){
+  let cmd='NO_FORBIDDEN_CASE', why='No meaningful Tartarus whisper is active.', cls='blue', score=0, poison=0, action='NO ACTION', verdict='NONE', ruleId=t&&t.rule?t.rule.tartarus_v2_rule_id:'—';
+  let meta = ruleId!=='—'?tribunalRuleMeta(ruleId):null;
+  let gehenna=d&&d.cmd?d.cmd:'—';
+  let hydra=t&&typeof t.hydra==='number'?t.hydra:0;
+  if(t&&t.cmd&&t.cmd.includes('WHISPER')&&meta){
+    score=Math.round(Math.min(100, Math.max(0, (meta.integrity_score||0)/3.2)));
+    poison=Math.round(Math.min(100, hydra*0.55 + (st.abstain||0)*0.35 + (st.mutation?18:0) + (st.landauer?16:0) + (st.zeno?20:0)));
+    if(gehenna==='EXECUTE_TIER_1'){
+      cmd='GEHENNA_EXECUTES_TARTARUS_SILENT'; why='Gehenna already has execution authority. Tartarus stays silent and does not interfere.'; cls='green'; action='FOLLOW GEHENNA'; verdict='MACHINE AUTHORITY';
+    } else if(poison>=70 || hydra>=72 || (d&&d.cmd&&d.cmd.includes('ABSTAIN')&&st.abstain>=70)){
+      cmd='JUPITER_REJECTS_TARTARUS'; why='Forbidden fire is present, but poison risk, Hydra risk, or hard abstain is too loud. Jupiter rejects the whisper.'; cls='red'; action='IGNORE TARTARUS'; verdict='REJECT';
+    } else if(meta.v5_jupiter_verdict==='JUPITER_PROBATION' && score>=70 && poison<58){
+      cmd='TARTARUS_PROBATION_WATCH'; why='Strict 37-month Tartarus survivor is active with acceptable poison risk. This is probation watch only, not execution.'; cls='gold'; action='WATCH ONLY'; verdict='PROBATION';
+    } else {
+      cmd='JUPITER_DELAYS_TARTARUS'; why='Forbidden whisper is interesting but contradiction is unresolved. Wait for another candle/state.'; cls='purple'; action='DELAY / WATCH'; verdict='DELAY';
+    }
+  } else if(t&&t.cmd==='HYDRA_WHIPSAW_WARNING'){
+    cmd='JUPITER_REJECTS_TARTARUS'; why='Hydra whipsaw warning dominates the forbidden field. Jupiter rejects Tartarus.'; cls='red'; score=0; poison=Math.max(80,hydra); action='ABSTAIN'; verdict='REJECT';
+  }
+  return {cmd,why,cls,score,poison,action,verdict,ruleId,meta,gehenna,hydra};
+}
+function updateTartarusV5Tribunal(st,d,t){let j=tartarusV5Decide(st,d,t); const set=(id,txt,klass)=>{let e=E(id); if(e){e.textContent=txt; if(klass)e.className=klass;}};
+  set('tribunalCommand',j.cmd,'tribunal-command '+j.cls); set('tribunalWhy',j.why); set('tribunalVerdictPill','VERDICT: '+j.verdict); set('tribunalAuthorityPill','AUTHORITY: NO EXECUTION'); set('tribunalRulePill','RULE: '+j.ruleId);
+  set('tribunalScore',j.score+'%'); set('tribunalPoison',j.poison+'%'); set('tribunalGehenna',j.gehenna); set('tribunalAction',j.action); let f=E('tribunalFill'); if(f)f.style.width=j.score+'%';
+  let rows=[['Tribunal Command',j.cmd],['Reason',j.why],['Tartarus Rule',j.ruleId],['37m Verdict',j.meta?j.meta.v5_jupiter_verdict:'—'],['Mean Result',j.meta?(j.meta.mean_result_ticks+' ticks'):'—'],['TP / SL / Horizon',j.meta?('TP '+j.meta.tp_ticks+' · SL '+j.meta.sl_ticks+' · '+j.meta.horizon_min+'m'):'—'],['Hydra Risk',j.hydra+'%'],['Poison Risk',j.poison+'%'],['Doctrine','Whisper only. Jupiter judgment cannot execute.']];
+  let box=E('tribunalRows'); if(box)box.innerHTML=rows.map(r=>`<div class="tribunal-line"><b>${r[0]}</b><br>${r[1]}</div>`).join('');
+}
+
+function tartarusSession(hour){hour=Number(hour); if(hour>=16&&hour<=23)return 'KL_16_23_FIRE'; if(hour>=8&&hour<=15)return 'KL_08_15_DAY'; return 'KL_00_07_ASH';}
+function tartarusPosBin(pos){if(pos==null||!isFinite(pos))return 'UNKNOWN'; if(pos<.35)return 'LOW_FIELD'; if(pos<=.65)return 'MID_FIELD'; return 'HIGH_FIELD';}
+function tartarusRelation(d){if(!d)return 'UNKNOWN'; if(d.cmd==='EXECUTE_TIER_1')return 'GEHENNA_EXECUTES'; if((d.cmd||'').includes('ABSTAIN'))return 'GEHENNA_ABSTAINS'; if(d.cmd==='WATCH_ONLY'||d.cmd==='VOLATILITY_ONLY'||d.cmd==='CAUTION_SELECTIVE')return 'GEHENNA_WATCHES'; return 'GEHENNA_SILENT';}
+function tartarusHydraRisk(st,d){let r=0; if(st.zeno)r+=34; if(st.landauer)r+=28; if(st.mutation)r+=20; if(st.abstain>=70)r+=22; if(st.r15>450&&st.r60>900)r+=12; if(d&&d.cmd==='VOLATILITY_ONLY')r+=18; return Math.max(0,Math.min(100,Math.round(r)));}
+function tartarusScoreRule(st,d,rule){let score=0; const sess=tartarusSession(st.hour), pos=tartarusPosBin(st.pos60); if(st.target===rule.core_cluster)score+=30; if(sess===(rule.session||''))score+=25; if(pos===(rule.pos60_bin||''))score+=25; if(rule.action==='SHORT'&&st.ret15>=0)score+=8; if(rule.action==='LONG'&&st.ret15<=0)score+=8; if(d&&d.cmd!=='EXECUTE_TIER_1')score+=7; if(st.final&&st.final.includes('IGNITION'))score+=5; if(st.zeno||st.landauer)score-=18; return Math.max(0,Math.min(100,Math.round(score)));}
+function tartarusDecide(st,d){let rules=(TARTARUS_V4_CONFIG.rules||[]); let best=null,bestScore=0; for(let r of rules){let s=tartarusScoreRule(st,d,r); if(s>bestScore){best=r;bestScore=s;}} let hydra=tartarusHydraRisk(st,d), relation=tartarusRelation(d); let cmd='NO_FORBIDDEN_FIRE', cls='blue', why='No strict Tartarus survivor pattern is active.';
+  if(hydra>=72){cmd='HYDRA_WHIPSAW_WARNING'; cls='red'; why='Two-sided beast risk is too high. Tartarus refuses to whisper execution; observe or abstain.';}
+  else if(best&&bestScore>=72&&best.v3_verdict==='TARTARUS_STRICT_SURVIVOR'){cmd=best.action==='SHORT'?'TARTARUS_SHORT_WHISPER':'TARTARUS_LONG_WHISPER'; cls=best.action==='SHORT'?'gold':'purple'; why='Rejected/unborn fire resembles a 37-month strict Tartarus survivor. Whisper only: '+best.tartarus_v2_rule_id+' · '+best.action+' · TP '+best.tp_ticks+' / SL '+best.sl_ticks+' / '+best.horizon_min+'m.';}
+  else if(best&&bestScore>=62){cmd=best.action==='SHORT'?'TARTARUS_CONDITIONAL_SHORT_WHISPER':'TARTARUS_CONDITIONAL_LONG_WHISPER'; cls='gold'; why='A weaker conditional forbidden pattern is forming. Watch only; do not front-run Gehenna.';}
+  return {cmd,cls,why,rule:best,score:bestScore,hydra,relation,bias:best?best.action:'NONE',session:tartarusSession(st.hour),posBin:tartarusPosBin(st.pos60)};}
+function updateTartarusV4(st,d){let t=tartarusDecide(st,d); const set=(id,txt,klass)=>{let e=E(id); if(e){e.textContent=txt; if(klass)e.className=klass;}}; set('tartarusCommand',t.cmd,'tartarus-command '+t.cls); set('tartarusWhy',t.why); set('tartarusRulePill','RULE: '+(t.rule?t.rule.tartarus_v2_rule_id:'—')); set('tartarusBracketPill',t.rule?('BRACKET: '+t.bias+' · TP '+t.rule.tp_ticks+'t · SL '+t.rule.sl_ticks+'t · '+t.rule.horizon_min+'m'):'BRACKET: —'); set('tartarusPermissionPill','PERMISSION: WATCH ONLY'); set('tartarusPressure',t.score+'%'); set('tartarusRelation',t.relation); set('tartarusBias',t.bias); set('tartarusHydra',t.hydra+'%'); let f=E('tartarusFill'); if(f)f.style.width=t.score+'%'; let state='TARTARUS WATCHES'; if(t.cmd==='TARTARUS_SHORT_WHISPER')state='FORBIDDEN SHORT FIRE'; else if(t.cmd.includes('CONDITIONAL'))state='CONDITIONAL FORBIDDEN FIRE'; else if(t.cmd==='HYDRA_WHIPSAW_WARNING')state='HYDRA BEAST WARNING'; set('tartarusState',state); let rows=[['Command',t.cmd],['Rule',t.rule?t.rule.tartarus_v2_rule_id:'—'],['Rule Shape',t.rule?t.rule.rule_shape:'—'],['Live Session',t.session],['Position Bin',t.posBin],['Core Cluster',st.target],['Relation To Gehenna',t.relation],['Hydra Risk',t.hydra+'%'],['Doctrine','Whisper only. No execution authority.']]; let box=E('tartarusRows'); if(box)box.innerHTML=rows.map(r=>`<div class="tartarus-line"><b>${r[0]}</b><br>${r[1]}</div>`).join('');}
+
+
+const V11_VEIL_CONFIG={"engine":"Gehenna V11 — Tartarus Veil of Fire","mode":"dual_layer_council_probation_not_blind_execution","source":"V10.6.3 mainstream live memory + Tartarus v6-v8 probation simulation","tartarus_champion":{"strategy":"R02_short_cd60_max2_none","rule_ids":"TAR_V2S_R02","cooldown_min":60,"max_per_day":2,"kill_policy":"none","trades":1291,"calendar_days":1119,"active_days":706,"avg_trades_calendar_day":1.153709,"avg_trades_active_day":1.828612,"mean_ticks":46.21921,"median_ticks":500,"total_ticks":59669,"positive_rate":0.604957,"tp_first_rate":0.568552,"sl_first_rate":0.328428,"no_touch_rate":0.102246,"positive_months":22,"months_count":37,"positive_month_rate":0.594595,"probation_score":190.82894},"recent_rescue":{"gehenna_trades":56,"gehenna_total_ticks":338,"tartarus_trades":17,"tartarus_total_ticks":3743,"combined_total_ticks":4081,"tartarus_mean_ticks":220.176471,"tartarus_tp_first_rate":0.529412,"tartarus_sl_first_rate":0.058824},"commands":["GEHENNA_EXECUTES_PRIMARY","TARTARUS_PROBATION_FIRE","TARTARUS_DELAY_UNDER_VEIL","TARTARUS_REJECTED_POISON","HYDRA_VEIL_CLOSED","NO_DUAL_LAYER_EDGE"],"law":"Gehenna executes. Tartarus exposes. Jupiter crowns only probation watch."};
+function v11Pct(x){return Math.round((Number(x)||0)*1000)/10+'%'}
+function v11Class(cmd){if(cmd.includes('EXECUTES'))return 'green'; if(cmd.includes('REJECT')||cmd.includes('HYDRA'))return 'red'; if(cmd.includes('PROBATION'))return 'gold'; if(cmd.includes('DELAY'))return 'purple'; return 'blue'}
+function v11Decide(st,d,t,j){
+  let cmd='NO_DUAL_LAYER_EDGE', why='No clean Gehenna execution and no crowned Tartarus probation fire are active.', action='STAND DOWN', authority='GEHENNA PRIMARY', veil=20, risk='LOW', bracket='—';
+  const hydra=t?Number(t.hydra||0):0, score=t?Number(t.score||0):0, gcmd=d?d.cmd:'—', jcmd=j?j.cmd:'—';
+  if(gcmd==='EXECUTE_TIER_1' || gcmd==='FUSION_EXECUTE_SHORT' || gcmd==='FUSION_EXECUTE_LONG' || gcmd==='MACHINE_EXECUTE'){
+    cmd='GEHENNA_EXECUTES_PRIMARY'; why='Gehenna has lawful execution authority. Tartarus remains silent under the veil.'; action='FOLLOW GEHENNA / V7 DISCIPLINE'; authority='GEHENNA EXECUTION'; veil=92; risk='CONTROLLED';
+  } else if(hydra>=72 || (jcmd||'').includes('REJECT')){
+    cmd=hydra>=72?'HYDRA_VEIL_CLOSED':'TARTARUS_REJECTED_POISON'; why='Forbidden fire is present, but poison / Hydra / hard-abstain pressure is too loud. The veil remains closed.'; action='DO NOT TRADE'; authority='JUPITER REJECTION'; veil=Math.max(10,100-hydra); risk='HIGH';
+  } else if(jcmd==='TARTARUS_PROBATION_WATCH' && t && t.cmd && t.cmd.includes('SHORT')){
+    cmd='TARTARUS_PROBATION_FIRE'; why='Tartarus short-side forbidden fire resembles a disciplined 37-month survivor. This is probation watch, not automatic execution.'; action='WATCH PROBATION SHORT ONLY'; authority='TARTARUS PROBATION'; veil=Math.min(95,55+score/2); risk='PROMETHEUS FIRE'; bracket='SHORT · TP 500t · SL 700t · 60m cooldown · max 2/day';
+  } else if((jcmd||'').includes('DELAYS') || (t&&t.cmd&&t.cmd.includes('CONDITIONAL'))){
+    cmd='TARTARUS_DELAY_UNDER_VEIL'; why='A forbidden pattern is forming, but timing or contradiction is unresolved. Let the next candle/state reveal itself.'; action='DELAY / WATCH'; authority='JUPITER DELAY'; veil=Math.min(70,35+score/2); risk='MEDIUM'; bracket=t&&t.rule?('WATCH '+t.rule.action+' · TP '+t.rule.tp_ticks+'t / SL '+t.rule.sl_ticks+'t'):'—';
+  }
+  return {cmd,why,action,authority,veil:Math.round(veil),risk,bracket,cls:v11Class(cmd),hydra,score,gcmd,jcmd};
+}
+function updateV11Veil(st,d,t){
+  let j=tartarusV5Decide(st,d,t), v=v11Decide(st,d,t,j), ch=V11_VEIL_CONFIG.tartarus_champion, rr=V11_VEIL_CONFIG.recent_rescue;
+  const set=(id,txt,klass)=>{let e=E(id); if(e){e.textContent=txt; if(klass)e.className=klass;}};
+  set('v11State',v.cmd.includes('PROBATION')?'THE VEIL OPENS AS WATCH':v.cmd.includes('EXECUTES')?'GEHENNA HOLDS THE SWORD':v.cmd.includes('REJECT')||v.cmd.includes('HYDRA')?'THE VEIL SLAMS SHUT':v.cmd.includes('DELAY')?'THE VEIL FLICKERS':'THE VEIL IS CLOSED','bigstate '+v.cls);
+  set('v11Command',v.cmd,'v11-command '+v.cls); set('v11Why',v.why); set('v11AuthorityPill','AUTHORITY: '+v.authority); set('v11TartarusPill','TARTARUS: '+(t?t.cmd:'—')); set('v11RiskPill','RISK: '+v.risk); set('v11BracketPill','BRACKET: '+v.bracket);
+  set('v11GehennaCmd',v.gcmd); set('v11TartarusCmd',t?t.cmd:'—'); set('v11JupiterCmd',v.jcmd); set('v11Action',v.action); let f=E('v11Fill'); if(f)f.style.width=v.veil+'%';
+  let rows=[['Final V11 Command',v.cmd],['Why',v.why],['Gehenna Relation',t?t.relation:'—'],['Tartarus Score',v.score+'%'],['Hydra Risk',v.hydra+'%'],['Live Cluster',st.target],['KL Session',t?t.session:'—'],['Position Field',t?t.posBin:'—'],['Doctrine','Probation watch only unless Gehenna executes.']];
+  let ev=[['37m Champion',ch.strategy],['Champion Rule',ch.rule_ids],['37m Trades',ch.trades],['37m Total Ticks','+'+ch.total_ticks],['Mean / Median',ch.mean_ticks.toFixed(2)+'t / '+ch.median_ticks+'t'],['TP / SL / No-touch',v11Pct(ch.tp_first_rate)+' / '+v11Pct(ch.sl_first_rate)+' / '+v11Pct(ch.no_touch_rate)],['Recent Rescue','Mar–May 2026: '+rr.tartarus_trades+' Tartarus trades, +'+rr.tartarus_total_ticks+'t'],['Combined Recent View','Gehenna +338t → with Tartarus +4081t']];
+  let box=E('v11Rows'); if(box)box.innerHTML=rows.map(r=>`<div class="v11-line"><b>${r[0]}</b><br>${r[1]}</div>`).join('');
+  let eb=E('v11EvidenceRows'); if(eb)eb.innerHTML=ev.map(r=>`<div class="v11-line"><b>${r[0]}</b><br>${r[1]}</div>`).join('');
+}
+
+
+const V11_1_FIRE_CONTROL_CONFIG={
+  engine:'Gehenna V11.1 — Tartarus Live Fire Control',
+  mode:'operator_readout_hardening_only',
+  execution_authority:'GEHENNA_ONLY',
+  tartarus_authority:'PROBATION_WATCH_ONLY',
+  champion:'TAR_V2S_R02 / short / cooldown 60m / max 2 per day',
+  doctrine:'No new execution authority. V11.1 clarifies the command hierarchy and fire-control locks.'
+};
+function v111FireControlDecide(st,d,t){
+  let j=tartarusV5Decide(st,d,t), v=v11Decide(st,d,t,j);
+  let mode='STAND_DOWN', cmd='STAND DOWN', cls='blue', permission='NO TRADE', lock='NO EDGE', next='WAIT', why='No Gehenna execution and no crowned Tartarus probation fire are active.', action='Do nothing. Let memory build.';
+  let executionLock='LOCKED', probationLock='SILENT', poisonLock='CLEAR', score=v.score||0, hydra=v.hydra||0;
+  if(v.cmd==='GEHENNA_EXECUTES_PRIMARY'){
+    mode='GEHENNA_PRIMARY'; cmd='FOLLOW GEHENNA ONLY'; cls='green'; permission='EXECUTION: GEHENNA'; lock='TARTARUS MUTED'; next='V7 DISCIPLINE'; executionLock='OPEN'; probationLock='MUTED'; poisonLock='CONTROLLED'; score=92;
+    why='Primary lawful execution is active. Tartarus cannot improve or override it; follow Gehenna/V7 discipline only.'; action='Obey Gehenna command stack.';
+  }else if(v.cmd==='TARTARUS_PROBATION_FIRE'){
+    mode='TARTARUS_PROBATION'; cmd='WATCH PROBATION FIRE'; cls='gold'; permission='WATCH ONLY'; lock='NO EXECUTION'; next='WAIT FOR CROWN'; executionLock='CLOSED'; probationLock='ACTIVE'; poisonLock=hydra>=55?'ELEVATED':'ACCEPTABLE';
+    why='Forbidden short-side fire is present, but V11.1 keeps it as probation watch. It is not an automatic entry.'; action='Watch short-side probation setup; do not front-run Gehenna.';
+  }else if(v.cmd==='TARTARUS_DELAY_UNDER_VEIL'){
+    mode='DELAY'; cmd='DELAY UNDER VEIL'; cls='orange'; permission='DELAY ONLY'; lock='TIMING UNCLEAR'; next='RECHECK'; executionLock='CLOSED'; probationLock='FORMING'; poisonLock='UNRESOLVED';
+    why='Tartarus fire is forming but timing or contradiction is unresolved. The correct action is delay, not entry.'; action='Wait for next valid candle state.';
+  }else if(v.cmd==='TARTARUS_REJECTED_POISON'||v.cmd==='HYDRA_VEIL_CLOSED'){
+    mode='POISON_BLOCK'; cmd='POISON BLOCK'; cls='red'; permission='ABSTAIN'; lock='HARD LOCK'; next='RESET'; executionLock='CLOSED'; probationLock='REJECTED'; poisonLock='ACTIVE'; score=Math.max(score,hydra,80);
+    why='Hydra/poison risk dominates the forbidden field. V11.1 closes the fire-control gate.'; action='Stand down until the field resets.';
+  }
+  return {mode,cmd,cls,permission,lock,next,why,action,executionLock,probationLock,poisonLock,score,hydra,gehenna:d.cmd,tartarus:t?t.cmd:'—',jupiter:j.cmd,cluster:st.target,session:t?t.session:'—',pos:t?t.posBin:'—'};
+}
+function updateV111FireControl(st,d,t){
+  let x=v111FireControlDecide(st,d,t); const set=(id,txt,klass)=>{let e=E(id); if(e){e.textContent=txt; if(klass)e.className=klass;}};
+  set('v111State',x.mode); set('v111Command',x.cmd,'v111-command '+x.cls); set('v111Why',x.why);
+  set('v111ModePill','MODE: '+x.mode); set('v111PermissionPill','PERMISSION: '+x.permission); set('v111LockPill','LOCK: '+x.lock); set('v111NextPill','NEXT: '+x.next);
+  set('v111ExecutionLock',x.executionLock); set('v111ProbationLock',x.probationLock); set('v111PoisonLock',x.poisonLock); set('v111OperatorAction',x.action);
+  let f=E('v111Fill'); if(f)f.style.width=Math.max(5,Math.min(100,x.score))+'%';
+  let rows=[['Fire-Control Command',x.cmd],['Why',x.why],['Gehenna Command',x.gehenna],['Tartarus Whisper',x.tartarus],['Jupiter Tribunal',x.jupiter],['Core Cluster',x.cluster],['KL Session',x.session],['Position Field',x.pos],['Hydra Risk',x.hydra+'%']];
+  let disc=[['Execution Authority','Gehenna only'],['Tartarus Authority','Probation watch only'],['Champion Probation Shape','Short · TP 500t · SL 700t · cooldown 60m · max 2/day'],['Forbidden Fire Rule','Never front-run; wait for Gehenna/Jupiter alignment'],['Operator Doctrine','Clean law executes. Forbidden fire watches. Poison closes the gate.']];
+  let rb=E('v111Rows'); if(rb)rb.innerHTML=rows.map(r=>`<div class="v111-line"><b>${r[0]}</b><br>${r[1]}</div>`).join('');
+  let db=E('v111DisciplineRows'); if(db)db.innerHTML=disc.map(r=>`<div class="v111-line"><b>${r[0]}</b><br>${r[1]}</div>`).join('');
+}
+
+
+
+/* V11.3 — RESOLVED LIVE DUAL-LAYER CONTROL */
+const V11_3_CONFIG={engine:'Gehenna V11.3 — Resolved Live Dual-Layer Control',source:'V11.2 resolved dual-layer simulator + V11.1 mainstream live feed',champion:'V11_2_BALANCED_MAX2_NO_KILL',tartarusRule:'TAR_V2S_R02',tartarusCooldownMin:60,tartarusMaxPerDay:2,tartarusHorizonMin:60,tartarusTpTicks:500,tartarusSlTicks:700,gehennaPriority:true,singleActiveTradeLock:true,evidence37m:{resolvedTrades:3757,totalTicks:174397,meanTicks:46.42,positiveRate:.6247,tpFirstRate:.5763,slFirstRate:.2978,gehennaTrades:2483,gehennaTicks:116028,tartarusTrades:1274,tartarusTicks:58369},random180:{resolvedTrades:714,totalTicks:44591,meanTicks:62.45,positiveRate:.6443,tartarusTicks:24589}};
+let V113={activeUntil:0,activeSource:'—',activeHorizonMin:0,tartarusCooldownUntil:0,tartarusDay:'',tartarusCount:0,lastSignalKey:'',lastDecision:null};
+function v113DayKey(){let d=mytDate();return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+function v113Load(){try{let x=JSON.parse(localStorage.getItem('GEHENNA_V113_LOCKS')||'{}'); Object.assign(V113,x||{});}catch(e){} if(V113.tartarusDay!==v113DayKey()){V113.tartarusDay=v113DayKey();V113.tartarusCount=0;v113Save();}}
+function v113Save(){try{localStorage.setItem('GEHENNA_V113_LOCKS',JSON.stringify(V113));}catch(e){}}
+function v113ResetLocks(){V113.activeUntil=0;V113.activeSource='—';V113.activeHorizonMin=0;V113.tartarusCooldownUntil=0;V113.tartarusDay=v113DayKey();V113.tartarusCount=0;V113.lastSignalKey='';v113Save(); try{updateV113Last()}catch(e){}}
+function v113MsText(ms){ms=Math.max(0,ms||0); if(ms<=0)return 'READY'; let m=Math.ceil(ms/60000); if(m<60)return m+'m'; return Math.floor(m/60)+'h '+(m%60)+'m';}
+function v113Set(id,txt,cls){let e=E(id); if(!e)return; e.textContent=txt; if(cls)e.className=cls;}
+function v113HasActive(){return Date.now()<Number(V113.activeUntil||0)}
+function v113GehennaCandidate(d){return d&&d.cmd==='EXECUTE_TIER_1'&&d.rule}
+function v113TartarusCandidate(t,j){return t&&j&&t.cmd==='TARTARUS_SHORT_WHISPER'&&j.cmd==='TARTARUS_PROBATION_WATCH'&&t.rule&&t.rule.action==='SHORT'}
+function v113SignalKey(source,st,d,t){let minute=candles&&candles.length?candles[candles.length-1].t:minuteKey(Date.now()); let rule=source==='GEHENNA'?(d&&d.rule?d.rule.v5_rule_id:'GEHENNA'):(t&&t.rule?t.rule.tartarus_v2_rule_id:'TARTARUS'); return source+'|'+minute+'|'+rule+'|'+(st?st.final:'');}
+function v113Resolve(st,d,t,j){v113Load(); let now=Date.now(), day=v113DayKey(); if(V113.tartarusDay!==day){V113.tartarusDay=day;V113.tartarusCount=0;} let active=v113HasActive(); let g=v113GehennaCandidate(d); let tc=v113TartarusCandidate(t,j); let hydra=t?t.hydra:0; let cooldown=now<Number(V113.tartarusCooldownUntil||0); let dayFull=(V113.tartarusCount||0)>=V11_3_CONFIG.tartarusMaxPerDay; let cmd='STAND DOWN', why='No resolved Gehenna execution and no permitted Tartarus probation fire.', action='STAND DOWN', conflict='NONE', source='NONE', cls='blue', horizon=0, bracket='—';
+  if(active){cmd='ACTIVE TRADE LOCK'; why='One active trade lock is already open. New fire is blocked until expiry.'; action='WAIT UNTIL LOCK EXPIRES'; conflict='ACTIVE_TRADE_LOCK'; source=V113.activeSource||'LOCKED'; cls='gold';}
+  else if(g){cmd='PRIMARY EXECUTION'; why='Gehenna has lawful execution priority. Tartarus is silent even if forbidden fire appears.'; action='FOLLOW GEHENNA ONLY'; conflict=tc?'TARTARUS_SUPPRESSED_BY_GEHENNA_PRIORITY':'NONE'; source='GEHENNA'; cls='green'; horizon=d.rule.horizon_minutes||60; bracket=(d.rule.adaptive_final_signal.includes('SHORT')?'SHORT':'LONG')+' · TP '+d.rule.tp_ticks+'t · SL '+d.rule.sl_ticks+'t · '+horizon+'m';}
+  else if(tc){ if(hydra>=72){cmd='POISON BLOCK'; why='Hydra whipsaw risk is too high. Tartarus probation is rejected.'; action='STAND DOWN'; conflict='HYDRA_POISON'; cls='red';}
+    else if(cooldown){cmd='TARTARUS COOLDOWN'; why='Forbidden fire exists, but the 60-minute Tartarus cooldown is still active.'; action='WAIT / WATCH ONLY'; conflict='TARTARUS_COOLDOWN'; cls='gold';}
+    else if(dayFull){cmd='TARTARUS DAILY LIMIT'; why='Tartarus already used its max 2 probation fires for today.'; action='STAND DOWN'; conflict='TARTARUS_DAILY_CAP'; cls='red';}
+    else {cmd='PROBATION ENTRY'; why='Gehenna is clear and Tartarus probation short fire passed the resolved V11.2 discipline gate.'; action='TARTARUS PROBATION SHORT — SMALL SIZE ONLY'; conflict='NONE'; source='TARTARUS'; cls='purple'; horizon=V11_3_CONFIG.tartarusHorizonMin; bracket='SHORT · TP '+V11_3_CONFIG.tartarusTpTicks+'t · SL '+V11_3_CONFIG.tartarusSlTicks+'t · 60m lock · max 2/day';}
+  } else if(t&&t.cmd==='HYDRA_WHIPSAW_WARNING'){cmd='POISON BLOCK'; why='Tartarus sees Hydra whipsaw beast. The resolved field is closed.'; action='STAND DOWN'; conflict='HYDRA_POISON'; cls='red';}
+  let key=v113SignalKey(source,st,d,t); if((cmd==='PRIMARY EXECUTION'||cmd==='PROBATION ENTRY')&&key!==V113.lastSignalKey){V113.lastSignalKey=key; V113.activeSource=source; V113.activeHorizonMin=horizon||60; V113.activeUntil=now+(horizon||60)*60000; if(source==='TARTARUS'){V113.tartarusCount=(V113.tartarusCount||0)+1; V113.tartarusCooldownUntil=now+V11_3_CONFIG.tartarusCooldownMin*60000;} v113Save();}
+  let lockClear=!v113HasActive(); return {cmd,why,action,conflict,source,cls,horizon,bracket,active:v113HasActive(),lockClear,lockSource:V113.activeSource||'—',lockRemaining:v113MsText((V113.activeUntil||0)-now),cooldownRemaining:v113MsText((V113.tartarusCooldownUntil||0)-now),daily:(V113.tartarusCount||0)+' / '+V11_3_CONFIG.tartarusMaxPerDay,gehenna:g?'OPEN':'CLOSED',tartarus:tc?'PROBATION FIRE':'NO PROBATION',hydra};}
+function updateV113LiveControl(st,d,t){let j=tartarusV5Decide(st,d,t); let r=v113Resolve(st,d,t,j), ev=V11_3_CONFIG.evidence37m, rr=V11_3_CONFIG.random180; v113Set('v113State',r.cmd,r.cls); v113Set('v113Command',r.action,'v113-command '+r.cls); v113Set('v113Why',r.why); v113Set('v113ExecutionPill','EXECUTION LOCK: '+(r.active?'LOCKED':'CLEAR')); v113Set('v113ProbationPill','TARTARUS DAILY FIRE: '+r.daily); v113Set('v113CooldownPill','TARTARUS COOLDOWN: '+r.cooldownRemaining); v113Set('v113ConflictPill','CONFLICT: '+r.conflict); v113Set('v113ActiveLock',r.active?'LOCKED':'CLEAR',r.active?'gold':'green'); v113Set('v113LockDetail',r.active?(r.lockSource+' · '+r.lockRemaining+' remaining'):'field clear'); v113Set('v113GehennaPriority',r.gehenna); v113Set('v113TartarusPermission',r.tartarus); v113Set('v113OperatorAction',r.action,r.cls); let rows=[['Resolved Command',r.cmd],['Final Operator Action',r.action],['Reason',r.why],['Conflict Reason',r.conflict],['Lock Source',r.lockSource],['Lock Remaining',r.lockRemaining],['Tartarus Cooldown',r.cooldownRemaining],['Tartarus Daily Fire',r.daily],['Bracket',r.bracket],['37m Resolved Evidence',ev.resolvedTrades+' trades · '+ev.totalTicks.toLocaleString()+' ticks · mean '+ev.meanTicks+'t'],['Random 180d Check',rr.resolvedTrades+' trades · '+rr.totalTicks.toLocaleString()+' ticks · mean '+rr.meanTicks+'t'],['Doctrine','Gehenna priority. Tartarus max 2/day, 60m cooldown, one active lock.']]; let box=E('v113Rows'); if(box)box.innerHTML=rows.map(x=>`<div class="v113-line"><b>${x[0]}</b><br>${x[1]}</div>`).join(''); V113.lastDecision=r;}
+function updateV113Last(){let r=V113.lastDecision||{}; v113Set('v113ExecutionPill','EXECUTION LOCK: '+(v113HasActive()?'LOCKED':'CLEAR')); v113Set('v113CooldownPill','TARTARUS COOLDOWN: '+v113MsText((V113.tartarusCooldownUntil||0)-Date.now())); v113Set('v113ActiveLock',v113HasActive()?'LOCKED':'CLEAR',v113HasActive()?'gold':'green'); v113Set('v113LockDetail',v113HasActive()?((V113.activeSource||'LOCK')+' · '+v113MsText((V113.activeUntil||0)-Date.now())+' remaining'):'field clear'); v113Set('v113ProbationPill','TARTARUS DAILY FIRE: '+(V113.tartarusCount||0)+' / '+V11_3_CONFIG.tartarusMaxPerDay);}
+v113Load();
+
+
+/* V11.7 — LIVE REFLOW CONTROL · V11.6 CHAMPION PROMOTION */
+const V11_7_CONFIG={
+  engine:'Gehenna V11.7 — Live Reflow Control',
+  basis:'V11.6 filter-reflow champion',
+  reflowVariant:'V11_6_CHAMPION_REFLOW_MAX2_CD90_NO_KILL',
+  tartarusCooldownMin:90,
+  tartarusMaxPerDay:2,
+  tartarusLockHorizonMin:60,
+  championFilter:'FISHER_PLUS_SCHISM && !HADES_DEADCAT_CONDITION',
+  evidence37m:{trades:2860,totalTicks:156010,meanTicks:54.55,medianTicks:300,tpFirst:55.94,slFirst:26.99,gehennaTrades:2623,gehennaTicks:127401,tartarusTrades:237,tartarusTicks:28609,tartarusMean:120.71,tartarusTp:66.67,tartarusSl:29.96},
+  doctrine:'Gehenna priority. Tartarus enters only when Fisher+Schism passes, Deadcat poison is clear, battlefield is unlocked, cooldown is clear, and daily cap remains.'
+};
+let V117={day:null,activeUntil:0,activeSource:null,tartarusCooldownUntil:0,tartarusCount:0,lastDecision:null};
+function v117Day(){try{return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kuala_Lumpur'})}catch(e){return new Date(Date.now()+8*3600000).toISOString().slice(0,10)}}
+function v117Load(){try{let x=JSON.parse(localStorage.getItem('GEHENNA_V117_LOCKS')||'{}'); Object.assign(V117,x||{});}catch(e){} v117RollDay();}
+function v117Save(){try{localStorage.setItem('GEHENNA_V117_LOCKS',JSON.stringify(V117))}catch(e){}}
+function v117RollDay(){let d=v117Day(); if(V117.day!==d){V117.day=d; V117.tartarusCount=0; V117.tartarusCooldownUntil=0; v117Save();}}
+function v117MsText(ms){ms=Math.max(0,ms||0); if(ms<=0)return 'READY'; let m=Math.ceil(ms/60000); return m+'m';}
+function v117HasActive(){return (V117.activeUntil||0)>Date.now();}
+function v117ResetLocks(){V117.activeUntil=0; V117.activeSource=null; V117.tartarusCooldownUntil=0; V117.tartarusCount=0; V117.day=v117Day(); v117Save(); updateV117Last();}
+function v117Set(id,txt,cls){let e=E(id); if(e){e.textContent=txt; if(cls)e.className=cls;}}
+function v117Mean(arr){if(!arr||!arr.length)return null; return arr.reduce((a,c)=>a+(c.c||c.px||0),0)/arr.length;}
+function v117Std(arr){if(!arr||arr.length<2)return null; let m=v117Mean(arr); let v=arr.reduce((a,c)=>a+Math.pow((c.c||c.px||0)-m,2),0)/arr.length; return Math.sqrt(v);}
+function v117AntiLawState(px){
+  let a13=recentCandles(13), a79=recentCandles(79), m13=v117Mean(a13), m79=v117Mean(a79), s13=v117Std(a13), s79=v117Std(a79);
+  let prev=lastClose(1), spreadTicks=(m13&&m79)?Math.abs(Math.round((m13-m79)/TICK)):0;
+  let fisher=(prev&&s13&&s13>0)?Math.pow((px-prev)/s13,2)*100:0;
+  let fisherShock=fisher>=50, schism=spreadTicks>112;
+  let deadcat=!!(schism&&m13&&m79&&px>m13&&px<m79);
+  let quantum=!!(m13&&s13&&((px-m13)/TICK)>50&&(s13/TICK)<150);
+  let pass=!!(fisherShock&&schism&&!deadcat);
+  return {fisher,spreadTicks,fisherShock,schism,deadcat,quantum,pass,std79:s79||0,avg13:m13||0,avg79:m79||0};
+}
+function v117Class(cmd){if(cmd.includes('PRIMARY'))return 'green'; if(cmd.includes('PROBATION'))return 'gold'; if(cmd.includes('POISON')||cmd.includes('FILTERED')||cmd.includes('BLOCK'))return 'red'; if(cmd.includes('COOLDOWN')||cmd.includes('WAIT'))return 'orange'; return 'blue';}
+function v117Resolve(st,d,t,j){
+  v117RollDay(); let now=Date.now(), anti=v117AntiLawState(st.px), active=v117HasActive();
+  let g=d&&d.cmd==='EXECUTE_TIER_1';
+  let tc=!!(t&&t.cmd&&t.cmd.includes('SHORT')&&j&&j.cmd==='TARTARUS_PROBATION_WATCH');
+  let hydra=t?Number(t.hydra||0):0;
+  let cooldown=(V117.tartarusCooldownUntil||0)>now, daily=(V117.tartarusCount||0)>=V11_7_CONFIG.tartarusMaxPerDay;
+  let cmd='STAND_DOWN', action='STAND DOWN', why='No Gehenna primary execution and no qualified Tartarus reflow fire are active.', conflict='NO EDGE', source='NONE', cls='blue', horizon=0, bracket='—';
+  if(active){cmd='ACTIVE_REFLOW_LOCK'; action='WAIT — ACTIVE LOCK'; why='A prior Gehenna/Tartarus decision still occupies the battlefield under horizon lock.'; conflict='ACTIVE TRADE LOCK'; source='LOCK'; cls='orange';}
+  else if(g){cmd='PRIMARY_EXECUTION'; action='FOLLOW GEHENNA ONLY'; why='Gehenna has primary lawful execution. Tartarus is suppressed by priority.'; conflict='GEHENNA PRIORITY'; source='GEHENNA'; cls='green'; horizon=(d.rule&&d.rule.horizon_minutes)||60; bracket=d.rule?('GEHENNA '+d.rule.v5_rule_id+' · TP '+d.rule.tp_ticks+' / SL '+d.rule.sl_ticks+' · '+horizon+'m'):'GEHENNA PRIMARY';}
+  else if(tc&&hydra>=72){cmd='POISON_BLOCK'; action='STAND DOWN'; why='Tartarus fire exists, but Hydra poison is too high. Reflow gate closes.'; conflict='HYDRA POISON'; source='TARTARUS'; cls='red';}
+  else if(tc&&anti.deadcat){cmd='DEADCAT_POISON_BLOCK'; action='STAND DOWN'; why='The HADES dead-cat false-prophet condition is active. V11.7 deletes this Tartarus fire before it occupies the battlefield.'; conflict='DEADCAT POISON'; source='TARTARUS'; cls='red';}
+  else if(tc&&!anti.pass){cmd='FILTERED_TARTARUS_FIRE'; action='WATCH ONLY — FILTER FAIL'; why='Tartarus whisper exists, but Fisher+Schism champion filter did not pass. No probation entry.'; conflict='ANTILAW FILTER FAIL'; source='TARTARUS'; cls='red';}
+  else if(tc&&cooldown){cmd='TARTARUS_REFLOW_COOLDOWN'; action='WAIT — REFLOW COOLDOWN'; why='Qualified Tartarus fire exists, but the 90-minute reflow cooldown is still active.'; conflict='COOLDOWN'; source='TARTARUS'; cls='orange';}
+  else if(tc&&daily){cmd='TARTARUS_DAILY_LIMIT'; action='STAND DOWN — DAILY LIMIT'; why='Qualified Tartarus fire exists, but max 2 Tartarus fires for this KL day has already been used.'; conflict='DAILY LIMIT'; source='TARTARUS'; cls='orange';}
+  else if(tc&&anti.pass){cmd='TARTARUS_REFLOW_PROBATION_SHORT'; action='TARTARUS PROBATION SHORT — SMALL SIZE ONLY'; why='Fisher shock and micro-macro schism overlap, Deadcat poison is clear, and the battlefield is unlocked. This is V11.6-style filtered reflow probation.'; conflict='CLEAR'; source='TARTARUS'; cls='gold'; horizon=V11_7_CONFIG.tartarusLockHorizonMin; bracket='TARTARUS SHORT · TP 500 / SL 700 · lock 60m · cooldown 90m · max 2/day';}
+  if((cmd==='PRIMARY_EXECUTION'||cmd==='TARTARUS_REFLOW_PROBATION_SHORT')&&!active){V117.activeSource=source; V117.activeUntil=now+(horizon||60)*60000; if(source==='TARTARUS'){V117.tartarusCount=(V117.tartarusCount||0)+1; V117.tartarusCooldownUntil=now+V11_7_CONFIG.tartarusCooldownMin*60000;} v117Save();}
+  return {cmd,action,why,conflict,source,cls,bracket,horizon,anti,active:v117HasActive(),lockSource:V117.activeSource||'—',lockRemaining:v117MsText((V117.activeUntil||0)-now),cooldownRemaining:v117MsText((V117.tartarusCooldownUntil||0)-now),daily:(V117.tartarusCount||0)+' / '+V11_7_CONFIG.tartarusMaxPerDay,gehenna:g?'OPEN':'CLOSED',tartarus:tc?'REFLOW CANDIDATE':'NO REFLOW',hydra};
+}
+function updateV117LiveReflow(st,d,t){let j=tartarusV5Decide(st,d,t); let r=v117Resolve(st,d,t,j), ev=V11_7_CONFIG.evidence37m; v117Set('v117State',r.cmd,'bigstate '+r.cls); v117Set('v117Command',r.action,'v117-command '+r.cls); v117Set('v117Why',r.why); v117Set('v117ExecutionPill','EXECUTION LOCK: '+(r.active?'LOCKED':'CLEAR')); v117Set('v117FilterPill','ANTILAW FILTER: '+(r.anti.pass?'PASS':'FAIL')); v117Set('v117DeadcatPill','DEADCAT POISON: '+(r.anti.deadcat?'ACTIVE':'CLEAR')); v117Set('v117CooldownPill','REFLOW COOLDOWN: '+r.cooldownRemaining); v117Set('v117DailyPill','TARTARUS FIRE: '+r.daily); v117Set('v117ConflictPill','CONFLICT: '+r.conflict); v117Set('v117ActiveLock',r.active?'LOCKED':'CLEAR',r.active?'gold':'green'); v117Set('v117LockDetail',r.active?(r.lockSource+' · '+r.lockRemaining+' remaining'):'field clear'); v117Set('v117FisherSchism',(r.anti.fisherShock&&r.anti.schism)?'PASS':'FAIL',(r.anti.pass?'green':(r.anti.deadcat?'red':'blue'))); v117Set('v117AntiDetail','Fisher '+r.anti.fisher.toFixed(1)+' · Schism '+r.anti.spreadTicks+'t'); v117Set('v117TartarusReflow',r.tartarus,r.tartarus.includes('CANDIDATE')?'gold':'blue'); v117Set('v117OperatorAction',r.action,r.cls); let rows=[['Resolved Reflow Command',r.cmd],['Final Operator Action',r.action],['Reason',r.why],['Conflict Reason',r.conflict],['Gehenna Priority',r.gehenna],['Tartarus Candidate',r.tartarus],['Fisher Shock',r.anti.fisher.toFixed(2)],['13m/79m Schism',r.anti.spreadTicks+' ticks'],['Deadcat Poison',r.anti.deadcat?'ACTIVE':'CLEAR'],['Quantum Tunnel Up',r.anti.quantum?'ACTIVE':'—'],['Reflow Cooldown',r.cooldownRemaining],['Tartarus Daily Fire',r.daily],['Bracket',r.bracket],['37m V11.6 Evidence',ev.trades+' trades · +'+ev.totalTicks.toLocaleString()+' ticks · mean '+ev.meanTicks+'t · SL-first '+ev.slFirst+'%'],['Filtered Tartarus Evidence',ev.tartarusTrades+' trades · +'+ev.tartarusTicks.toLocaleString()+' ticks · mean '+ev.tartarusMean+'t'],['Doctrine',V11_7_CONFIG.doctrine]]; let box=E('v117Rows'); if(box)box.innerHTML=rows.map(x=>`<div class="v117-line"><b>${x[0]}</b><br>${x[1]}</div>`).join(''); V117.lastDecision=r;}
+function updateV117Last(){v117Set('v117ExecutionPill','EXECUTION LOCK: '+(v117HasActive()?'LOCKED':'CLEAR')); v117Set('v117CooldownPill','REFLOW COOLDOWN: '+v117MsText((V117.tartarusCooldownUntil||0)-Date.now())); v117Set('v117DailyPill','TARTARUS FIRE: '+(V117.tartarusCount||0)+' / '+V11_7_CONFIG.tartarusMaxPerDay); v117Set('v117ActiveLock',v117HasActive()?'LOCKED':'CLEAR',v117HasActive()?'gold':'green'); v117Set('v117LockDetail',v117HasActive()?((V117.activeSource||'LOCK')+' · '+v117MsText((V117.activeUntil||0)-Date.now())+' remaining'):'field clear');}
+v117Load();
+
+
+
+/* V11.8 — OPERATOR CONSOLE UI MIRROR
+   Mirrors existing live decisions into a first-glance operator cockpit. Logic-only derived from existing state; no trading rules changed. */
+function v118SetText(id,txt,cls){let e=E(id); if(!e)return; e.textContent=txt==null?'—':String(txt); if(cls)e.className=cls;}
+function v118Gate(id,name,state,type){let e=E(id); if(!e)return; e.className='gate-card '+(type||'neutral'); e.innerHTML='<div class="gate-name">'+name+'</div><div class="gate-state">'+state+'</div>';}
+function v118Row(a,b){return '<div class="op-detail-row"><span>'+a+'</span><span>'+b+'</span></div>';}
+function v118ClassFromAction(action){action=String(action||''); if(action.includes('PRIMARY'))return 'green'; if(action.includes('PROBATION'))return 'gold'; if(action.includes('POISON')||action.includes('BLOCK'))return 'red'; if(action.includes('WAIT')||action.includes('COOLDOWN')||action.includes('LIMIT')||action.includes('LOCK'))return 'orange'; if(action.includes('STAND'))return 'blue'; return 'blue';}
+function updateV118OperatorConsole(st,d,t){
+  let r=V117.lastDecision||{};
+  let cmd=r.cmd||d.cmd||'WAITING_FOR_MEMORY';
+  let action=r.action||st.final||'STAND DOWN';
+  let cls=v118ClassFromAction(action);
+  let authority=cmd.includes('PRIMARY')?'GEHENNA':(cmd.includes('TARTARUS')?'TARTARUS REFLOW':(cmd.includes('POISON')?'POISON BLOCK':'NONE'));
+  let side=(action.includes('SHORT')||String(st.final||'').includes('SHORT'))?'SHORT':((action.includes('LONG')||String(st.final||'').includes('LONG'))?'LONG':'NONE');
+  let risk=cmd.includes('PROBATION')?'MEDIUM · SMALL SIZE ONLY':(cmd.includes('PRIMARY')?'SYSTEM RULE RISK':(cmd.includes('POISON')||cmd.includes('BLOCK')?'HIGH / BLOCKED':'LOW / NO TRADE'));
+  let lock=r.active?'ACTIVE':'CLEAR';
+  v118SetText('v118FinalCommand', action.includes('STAND')?'STAND DOWN':(cmd||action).replaceAll('_',' '),'op-final '+cls);
+  v118SetText('v118OperatorAction', action,'op-action '+cls);
+  v118SetText('v118Reason', r.why||d.why||'Awaiting enough live state memory.');
+  v118SetText('v118AuthorityBadge','AUTHORITY: '+authority);
+  v118SetText('v118SideBadge','SIDE: '+side);
+  v118SetText('v118RiskBadge','RISK: '+risk);
+  v118SetText('v118LockBadge','LOCK: '+lock+(r.lockRemaining&&r.active?' · '+r.lockRemaining:''));
+  let feedOpen=(candles&&candles.length>=80); let signalOpen=cmd.includes('PRIMARY')||cmd.includes('TARTARUS')||cmd.includes('PROBATION'); let filterOpen=(!cmd.includes('TARTARUS'))||(r.anti&&r.anti.pass&&!r.anti.deadcat); let lockOpen=!r.active||cmd.includes('PRIMARY')||cmd.includes('PROBATION'); let riskOpen=!(cmd.includes('POISON')||cmd.includes('BLOCK')||cmd.includes('FILTERED'));
+  let gates=[feedOpen,signalOpen,filterOpen,lockOpen,riskOpen]; let score=gates.filter(Boolean).length;
+  v118SetText('v118ReadinessScore',score+' / 5'); let f=E('v118ReadinessFill'); if(f)f.style.width=(score*20)+'%';
+  let readiness = score>=5?'ACTIONABLE':score>=3?'WATCH CAREFULLY':'NOT READY'; v118SetText('v118ReadinessText',readiness+' · '+(r.conflict||'awaiting council'));
+  v118Gate('v118GateFeed','Feed',feedOpen?'LIVE':'BUILDING',feedOpen?'open':'neutral');
+  v118Gate('v118GateSignal','Signal',signalOpen?(authority==='GEHENNA'?'GEHENNA':(authority==='TARTARUS REFLOW'?'TARTARUS':'PRESENT')):'NONE',signalOpen?'open':'closed');
+  v118Gate('v118GateFilter','Antilaw',r.anti?(r.anti.deadcat?'DEADCAT':(r.anti.pass?'PASS':'FAIL')):'—',r.anti?(r.anti.deadcat?'closed':(r.anti.pass?'open':'watch')):'neutral');
+  v118Gate('v118GateLock','Lock',r.active?'ACTIVE':'CLEAR',r.active?'watch':'open');
+  v118Gate('v118GateRisk','Risk',risk.includes('HIGH')?'HIGH':(risk.includes('MEDIUM')?'MEDIUM':'LOW'),risk.includes('HIGH')?'closed':(risk.includes('MEDIUM')?'watch':'open'));
+  let actionRows=[
+    ['Final operator action',action],
+    ['Authority',authority],
+    ['Side',side],
+    ['Conflict reason',r.conflict||'—'],
+    ['Lock status',lock+(r.lockRemaining&&r.active?' · '+r.lockRemaining+' remaining':'')],
+    ['Cooldown',r.cooldownRemaining||'—'],
+    ['Tartarus daily fire',r.daily||'—']
+  ];
+  let ar=E('v118ActionRows'); if(ar)ar.innerHTML=actionRows.map(x=>v118Row(x[0],x[1])).join('');
+  let councilRows=[
+    ['Gehenna',r.gehenna||((d&&d.cmd==='EXECUTE_TIER_1')?'OPEN':'CLOSED')],
+    ['Tartarus',r.tartarus||'—'],
+    ['Fisher + Schism',r.anti?((r.anti.fisherShock&&r.anti.schism)?'PASS':'FAIL'):'—'],
+    ['Deadcat poison',r.anti?(r.anti.deadcat?'ACTIVE':'CLEAR'):'—'],
+    ['Hydra / poison',r.hydra?'ACTIVE':'—']
+  ];
+  let cr=E('v118CouncilRows'); if(cr)cr.innerHTML=councilRows.map(x=>v118Row(x[0],x[1])).join('');
+  v118SetText('v118PlainText', action.includes('STAND') ? 'Do nothing. The resolved council has not opened a clean battlefield.' : (action.includes('PROBATION') ? 'Probation only. Small size, short-side only, and respect the reflow lock/cooldown.' : (action.includes('PRIMARY') ? 'Follow Gehenna primary only. Tartarus is suppressed while primary law is open.' : 'Wait. The console has not granted action.')));
+}
+
+
+/* MOLOCH v4 — LIVE SIREN STRIP
+   Loose, early, warning-only. It never changes execution logic. */
+function molochV4Class(grade){
+  grade=String(grade||'');
+  if(grade.includes('BLACK'))return 'black';
+  if(grade.includes('RED'))return 'red';
+  if(grade.includes('ORANGE'))return 'orange';
+  if(grade.includes('YELLOW'))return 'yellow';
+  if(grade.includes('GREEN'))return 'green';
+  return 'blue';
+}
+function calcMolochV4(st){
+  if(!st||!candles||candles.length<80){return {state:'MOLOCH_MEMORY_BUILDING',grade:'BLUE_WAIT',fire:'BUILDING',pressure:'—',action:'No entry. Live memory is still building. Await crown.',detail:'Need at least 80 one-minute candles.'};}
+  let anti={fisher:0,spreadTicks:0,fisherShock:false,schism:false,deadcat:false,pass:false};
+  try{anti=v117AntiLawState(st.px)||anti;}catch(e){}
+  let nearCore=(st.rt>=180&&st.rt<300)||(st.r15>=220&&st.r15<350);
+  let ember=nearCore||(st.ignition>=22&&st.ignition<34)||(Math.abs(st.ret5)>=90&&Math.abs(st.ret5)<180)||(st.r15>=180&&st.r15<300);
+  let fire=(st.ignition>=34&&st.ignition<50&&st.abstain<68)||(st.r15>=300&&st.r15<500)||(anti.fisherShock&&anti.schism&&!anti.deadcat);
+  let hydra=!!(st.zeno||(st.fl>=28&&st.eff30<.35)||(st.r15>=500&&Math.abs(st.longScore-st.shortScore)<18&&st.abstain>=55));
+  let falseProphet=!!(st.landauer||anti.deadcat||(st.ent!=null&&st.ent>.98&&st.eff30<.25));
+  let shortDanger=!!(st.ret5>80&&st.pos60>.62&&(anti.fisherShock||st.ignition>=32||st.r15>=250));
+  let longDanger=!!(st.ret5<-80&&st.pos60<.38&&(anti.fisherShock||st.ignition>=32||st.r15>=250));
+  let pressure='rt '+st.rt+'t · r15 '+st.r15+'t · fisher '+Math.round(anti.fisher)+' · schism '+anti.spreadTicks+'t';
+  if(hydra){return {state:'MOLOCH_HYDRA_LOCK',grade:'BLACK_HYDRA',fire:'WHIPSAW POISON',pressure,action:'Stand away. Movement exists, but two-headed whipsaw risk is active. No chase. Await crown.',detail:'Hydra lock has priority over loose sirens.'};}
+  if(falseProphet){return {state:'MOLOCH_FALSE_PROPHET_LOCK',grade:'RED_FALSE_PROPHET',fire:'POISONED FIRE',pressure,action:'Do not chase. Loose fire is misleading or deadcat/erasure poison is active.',detail:'False prophet lock blocks Moloch enthusiasm.'};}
+  if(fire&&!shortDanger&&!longDanger){return {state:'MOLOCH_CLEAN_FIRE_FORMING',grade:'ORANGE_SIREN',fire:'FIRE FORMING',pressure,action:'Watch closely. Pre-trigger pressure is rising, but no entry until Gehenna/Tartarus/Jupiter crowns.',detail:'Strong early-watch state from raw candle pressure.'};}
+  if(shortDanger){return {state:'MOLOCH_SHORT_DANGER_SIREN',grade:'ORANGE_SIREN',fire:'SHORT PRESSURE',pressure,action:'Short-side danger forming. Do not chase. Await Tartarus/Gehenna crown before any action.',detail:'Directional siren is danger awareness, not execution.'};}
+  if(longDanger){return {state:'MOLOCH_LONG_DANGER_SIREN',grade:'ORANGE_SIREN',fire:'LONG PRESSURE',pressure,action:'Long-side danger forming. Do not chase. Await Tartarus/Gehenna crown before any action.',detail:'Directional siren is danger awareness, not execution.'};}
+  if(ember){return {state:'MOLOCH_CLEAN_EMBER_WATCH',grade:(st.ignition>=30?'YELLOW_WATCH':'GREEN_WATCH'),fire:'EMBER WATCH',pressure,action:'Watch only. Early pressure is forming, but Moloch has no execution authority.',detail:'Cleaner early smoke before council fire.'};}
+  return {state:'MOLOCH_SILENT',grade:'BLUE_SILENT',fire:'NO EARLY FIRE',pressure,action:'Relax. No useful loose early-fire state detected.',detail:'Moloch is silent.'};
+}
+function updateMolochV4(st,d,t){
+  let m=calcMolochV4(st), cls=molochV4Class(m.grade), strip=E('molochV4Strip');
+  if(strip)strip.className='moloch-strip '+cls;
+  if(E('molochV4State'))E('molochV4State').textContent=m.state.replaceAll('_',' ');
+  if(E('molochV4Action'))E('molochV4Action').textContent=m.action;
+  if(E('molochV4Grade'))E('molochV4Grade').textContent='GRADE: '+m.grade.replaceAll('_',' ');
+  if(E('molochV4Fire'))E('molochV4Fire').textContent='FIRE: '+m.fire;
+  if(E('molochV4Pressure'))E('molochV4Pressure').textContent='PRESSURE: '+m.pressure;
+  if(E('molochV4Doctrine'))E('molochV4Doctrine').textContent='WARNING ONLY · NO EXECUTION';
+  window.MOLOCH_V4_LAST=m;
+}
+
+function updateUI(px){let st=calcLiveState(px), d=decide(st); lastCommand=d.cmd; E('commandState').textContent=d.cmd; E('commandText').textContent=st.final; E('commandWhy').textContent=d.why; E('signalBadge').textContent='SIGNAL: '+st.final; E('confBadge').textContent='CONF: '+st.conf; E('ruleBadge').textContent='RULE: '+(d.rule?d.rule.v5_rule_id:'—'); let cls=d.cmd==='EXECUTE_TIER_1'?'green':d.cmd.includes('ABSTAIN')?'red':d.cmd.includes('CAUTION')?'gold':'blue'; E('commandState').className='bigstate '+cls; [['ignition',st.ignition],['long',st.longScore],['short',st.shortScore],['abstain',st.abstain]].forEach(([k,v])=>{E(k+'Score').textContent=v+'%';E(k+'Fill').style.width=v+'%'}); let rows=[['Tick Range',st.rt+'t'],['15m / 30m / 60m Range',st.r15+'t / '+st.r30+'t / '+st.r60+'t'],['Ret 5m / 15m',st.ret5+'t / '+st.ret15+'t'],['Target Cluster',st.target],['Range Position 60m',(st.pos60*100).toFixed(1)+'%'],['Entropy / Flips',(st.ent==null?'—':st.ent.toFixed(3))+' / '+st.fl],['Unruh / Blackhole',st.unruh+' / '+st.blackhole],['Landauer / Zeno / Mutation',st.landauer+' / '+st.zeno+' / '+st.mutation]]; E('featureRows').innerHTML=rows.map(r=>`<div class="row"><span class="name">${r[0]}</span><span class="num">${r[1]}</span></div>`).join(''); E('ruleRows').innerHTML=GEHENNA.rules.filter(r=>r.v5_operational_tier==='TIER_1_EXECUTION_CANDIDATE').map(r=>{let match=r.adaptive_final_signal===st.final&&r.target_cluster===st.target&&r.adaptive_confidence_tier===st.conf; let gate=hourGate(r,st.hour); return `<div class="row"><span class="name">${r.v5_rule_id} · ${r.v5_execution_role}<br><span class="small">${r.adaptive_final_signal} · ${r.target_cluster} · ${r.adaptive_confidence_tier}</span></span><span class="num ${match&&gate==='ALLOW_EXECUTION_GATE'?'green':match?'gold':'red'}">${match?'MATCH':'—'}<br><span class="small">${gate} · TP ${r.tp_ticks} / SL ${r.sl_ticks}</span></span></div>`}).join(''); let killRows=[['Hard Signals','Zeno / Landauer / Mutation abstain block trade'],['Hour Gate',d.hg],['Live Command',d.cmd],['Entry Rule','Next 1-minute open after signal, never same candle']]; E('killRows').innerHTML=killRows.map(r=>`<div class="row"><span class="name">${r[0]}</span><span class="num">${r[1]}</span></div>`).join(''); drawSpark(); E('memoryStat').textContent=candles.length+' candles'; try{updateV7Console(st,d)}catch(e){console.warn('V7 console update skipped',e)} try{let c=v10Decide(st,d); updateV10Council(st,d); updateAbstainDecomposition(st,d,c)}catch(e){console.warn('Council/abstain layer update skipped',e)} try{let _t=tartarusDecide(st,d); updateTartarusV4(st,d); updateTartarusV5Tribunal(st,d,_t); updateV11Veil(st,d,_t); updateV111FireControl(st,d,_t); updateV113LiveControl(st,d,_t); updateV117LiveReflow(st,d,_t); updateV118OperatorConsole(st,d,_t); updateMolochV4(st,d,_t)}catch(e){console.warn('Tartarus / V11.8 / Moloch operator layers update skipped',e)}}
+function drawSpark(){let svg=E('spark'), arr=priceStream.slice(-240); if(arr.length<2){svg.innerHTML='';return} let mn=Math.min(...arr.map(x=>x.px)), mx=Math.max(...arr.map(x=>x.px)), W=800,H=132; let pts=arr.map((p,i)=>{let x=i/(arr.length-1)*W, y=H-10-((p.px-mn)/((mx-mn)||1))*(H-20); return x.toFixed(1)+','+y.toFixed(1)}).join(' '); svg.innerHTML=`<polyline points="${pts}" fill="none" stroke="#ff4d5e" stroke-width="2"/><line x1="0" y1="66" x2="800" y2="66" stroke="rgba(255,255,255,.10)"/>`;}
+function pushPrice(px,hi,lo){px=parseFloat(px); if(!(px>0))return; lastLive=Date.now(); priceStream.push({t:lastLive,px}); if(priceStream.length>3000)priceStream.shift(); updateCurrentCandle(px,lastLive); E('livePrice').textContent=fmtPx(px); if(E('topLivePrice'))E('topLivePrice').textContent=fmtPx(px); if(E('topLiveStatus'))E('topLiveStatus').textContent='LIVE'; if(hi&&lo)E('range24').textContent=fmtPx(lo)+' → '+fmtPx(hi); updateUI(px)}
+async function gunzip(ab){if(typeof ab==='string')return ab; try{if(window.DecompressionStream){let s=new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip')); return new TextDecoder().decode(await new Response(s).arrayBuffer())}}catch(e){} try{if(window.pako)return pako.inflate(new Uint8Array(ab),{to:'string'})}catch(e){} try{if(window.pako)return pako.ungzip(new Uint8Array(ab),{to:'string'})}catch(e){} return null}
+function closeSockets(){try{if(wsA)wsA.close()}catch(e){} try{if(wsB)wsB.close()}catch(e){}}
+function connectBinance(){if(binanceTries>=8){setStatus('price unavailable — both feeds blocked');return} binanceTries++; let ws; try{ws=new WebSocket('wss://fstream.binance.com/ws/1000pepeusdt@ticker'); wsB=ws}catch(e){setStatus('binance blocked');return} setSource('Binance fallback'); setStatus('connecting Binance fallback…'); let timeout=setTimeout(()=>{try{ws.close()}catch(e){}},9000); ws.onmessage=function(ev){let m; try{m=JSON.parse(ev.data)}catch(e){return} if(m&&m.c){clearTimeout(timeout); setStatus('live · Binance fallback'); setSource('Binance'); pushPrice(m.c,m.h,m.l)}}; ws.onclose=function(){clearTimeout(timeout); if(Date.now()-lastLive>10000)setTimeout(connectBinance,1800)}; ws.onerror=function(){try{ws.close()}catch(e){}}}
+function connectBingX(){if(bingxTries>=4){connectBinance();return} bingxTries++; let ws; try{ws=new WebSocket('wss://open-api-swap.bingx.com/swap-market'); wsA=ws; ws.binaryType='arraybuffer'}catch(e){connectBinance();return} setSource('BingX'); setStatus('connecting BingX…'); let timeout=setTimeout(()=>{try{ws.close()}catch(e){}},9000); ws.onopen=function(){try{ws.send(JSON.stringify({id:'gehenna-'+Date.now(),reqType:'sub',dataType:'1000PEPE-USDT@ticker'}))}catch(e){}}; ws.onmessage=async function(ev){let txt=await gunzip(ev.data); if(txt===null)return; if(txt==='Ping'){try{ws.send('Pong')}catch(e){} return} let m; try{m=JSON.parse(txt)}catch(e){return} if(m&&m.ping){try{ws.send(JSON.stringify({pong:m.ping}))}catch(e){} return} if(m&&m.data){let d=m.data,c=d.c||d.lastPrice||d.close||d.p,h=d.h||d.highPrice,l=d.l||d.lowPrice; if(c){clearTimeout(timeout); setStatus('live · BingX'); setSource('BingX'); pushPrice(c,h,l)}}}; ws.onclose=function(){clearTimeout(timeout); if(Date.now()-lastLive>10000)setTimeout(connectBingX,1600)}; ws.onerror=function(){try{ws.close()}catch(e){}}}
+async function bootstrapHistory(){try{setStatus('loading Binance 1m bootstrap…'); let r=await fetch('https://fapi.binance.com/fapi/v1/klines?symbol=1000PEPEUSDT&interval=1m&limit=1440'); let data=await r.json(); if(Array.isArray(data)){rebuildCandlesFromKlines(data); if(candles.length){let last=candles[candles.length-1]; E('livePrice').textContent=fmtPx(last.c); if(E('topLivePrice'))E('topLivePrice').textContent=fmtPx(last.c); if(E('topLiveStatus'))E('topLiveStatus').textContent='BOOTSTRAPPED'; updateUI(last.c); setStatus('bootstrap loaded · opening live feed')}}}catch(e){setStatus('bootstrap failed · opening live feed')}}
+function sync(){bingxTries=0;binanceTries=0;lastLive=0;closeSockets();setStatus('syncing Gehenna continuum…');bootstrapHistory().finally(connectBingX)}
+setInterval(()=>{if(lastLive&&Date.now()-lastLive>25000){setStatus('feed stale — re-opening gate…'); bingxTries=0; binanceTries=0; closeSockets(); connectBingX()}},5000);
+setInterval(()=>{let c=E('v7CooldownPill'), n=E('v7NextEligible'); if(c)c.textContent='COOLDOWN: '+v7MsToText(V7.cooldownUntil-Date.now()); if(n)n.textContent=v7MsToText(V7.cooldownUntil-Date.now());},1000);
+setInterval(()=>{try{updateV113Last()}catch(e){} try{updateV117Last()}catch(e){}},1000);
+document.getElementById('syncBtn').addEventListener('click',sync); sync();
+</script>
+</body>
+</html>
